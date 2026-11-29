@@ -557,3 +557,75 @@ select, input {
     font-size: 0.88rem;
   }
 }
+/* Mobile Bag Drawer Polish (Bottom Sheet on Phones) */
+@media (max-width: 600px) {
+  .drawer {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    max-height: 88dvh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 1.35rem 1.35rem 0 0;
+    padding: 1.15rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -16px 40px rgba(12, 35, 64, 0.22);
+    gap: 0.85rem;
+  }
+
+  .drawer-head {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .drawer-head h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .line {
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.65rem 0;
+  }
+
+  .line strong {
+    font-size: 0.96rem;
+    display: block;
+  }
+
+  .line .muted {
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .line-actions {
+    flex-shrink: 0;
+    gap: 0.35rem;
+  }
+
+  .qty {
+    width: 2rem;
+    height: 2rem;
+    font-weight: 700;
+  }
+
+  #pay-form {
+    gap: 0.65rem;
+    padding-top: 0.25rem;
+  }
+
+  #pay-form input {
+    min-height: 2.65rem;
+    font-size: 0.92rem;
+  }
+
+  #pay-form .pay {
+    min-height: 3rem;
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin-top: 0.25rem;
+  }
+}
