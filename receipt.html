@@ -1,0 +1,417 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Official Receipt · Nevaxban</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --paper: #ffffff;
+      --ink: #0c2340;
+      --muted: #5c738a;
+      --sapphire: #0f4c92;
+      --line: #d5e2ef;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Outfit", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.75rem 1rem 2.5rem;
+      overflow-x: clip;
+    }
+
+    .printer-slot {
+      width: 100%;
+      max-width: 24.5rem;
+      height: 12px;
+      background: #0c2340;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(12, 35, 64, 0.18), inset 0 2px 4px rgba(0, 0, 0, 0.6);
+      position: relative;
+      z-index: 5;
+    }
+
+    .receipt-wrapper {
+      width: 100%;
+      max-width: 23rem;
+      margin-top: -5px;
+      overflow: hidden;
+      padding-bottom: 1.25rem;
+    }
+
+    .paper {
+      background: var(--paper);
+      color: var(--ink);
+      padding: 1.5rem 1.35rem 1.25rem;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      box-shadow: 0 18px 38px rgba(12, 35, 64, 0.12);
+      transform-origin: top center;
+      animation: printSlide 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    @keyframes printSlide {
+      from { transform: translateY(-105%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .paper.torn {
+      transform: translateY(18px) rotate(-1.2deg);
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .brand-head {
+      text-align: center;
+      border-bottom: 1.5px dashed var(--line);
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .brand-head h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sapphire);
+    }
+
+    .brand-head p {
+      margin: 0.25rem 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .verified-pill {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-grid {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      border-bottom: 1.5px dashed var(--line);
+      padding-bottom: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .meta-row span:first-child { color: var(--muted); }
+    .meta-row strong { text-align: right; }
+
+    .items-list {
+      display: grid;
+      gap: 0.55rem;
+      border-bottom: 1.5px dashed var(--line);
+      padding-bottom: 0.85rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.84rem;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .item-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .totals {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.84rem;
+    }
+
+    .total-final {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--sapphire);
+      border-top: 1.5px solid var(--ink);
+      padding-top: 0.55rem;
+      margin-top: 0.35rem;
+    }
+
+    .receipt-footer {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1.5px dashed var(--line);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .receipt-footer ul {
+      margin: 0.35rem 0 0.75rem;
+      padding-left: 1.1rem;
+    }
+
+    .thank-you {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--sapphire);
+      margin: 0.5rem 0 0;
+    }
+
+    .tear-zone {
+      margin-top: 0.95rem;
+      padding-top: 0.65rem;
+      border-top: 2px dashed #b6c8dc;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tear-zone span {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--sapphire);
+      background: #e7eef6;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .zig-zag {
+      height: 12px;
+      background: linear-gradient(-45deg, transparent 8px, var(--paper) 0),
+                  linear-gradient(45deg, transparent 8px, var(--paper) 0);
+      background-repeat: repeat-x;
+      background-size: 16px 12px;
+      filter: drop-shadow(0 6px 8px rgba(12, 35, 64, 0.1));
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .zig-zag.torn {
+      transform: translateY(18px) rotate(-1.2deg);
+    }
+
+    .actions {
+      width: 100%;
+      max-width: 23rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+    }
+
+    .act-btn {
+      min-height: 2.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(12, 35, 64, 0.06);
+    }
+
+    .act-wa {
+      grid-column: 1 / -1;
+      background: #25d366;
+      border-color: #25d366;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .printer-slot, .actions, .tear-zone { display: none; }
+      .paper { box-shadow: none; border: 0; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="printer-slot"></div>
+
+  <div class="receipt-wrapper">
+    <div class="paper" id="receipt-paper">
+      <div class="brand-head">
+        <h2>NEVAXBAN</h2>
+        <p>
+          Nairobi, Kenya<br/>
+          WhatsApp: 0783 499140 · Help Line: +254 743 713 573
+        </p>
+        <div class="verified-pill" id="status-badge">VERIFYING RECEIPT...</div>
+      </div>
+
+      <div id="receipt-content">
+        <p class="mono" style="text-align:center;font-size:0.8rem;color:#5c738a;">
+          Loading verified M-Pesa record...
+        </p>
+      </div>
+
+      <div class="receipt-footer">
+        <strong>Important Details:</strong>
+        <ul>
+          <li>7-day size exchange on unworn pairs in original box.</li>
+          <li>Keep this receipt and your M-Pesa SMS for rider verification.</li>
+          <li>50 verified scores (= KES 50) earned per pair paid.</li>
+        </ul>
+        <p class="thank-you">Thank you for shopping with Nevaxban! 🙏</p>
+      </div>
+
+      <div class="tear-zone" id="tear-btn" title="Tap to tear off receipt">
+        <span>✂️ Tap to Tear Receipt</span>
+      </div>
+    </div>
+    <div class="zig-zag" id="zig-zag"></div>
+  </div>
+
+  <div class="actions" id="action-bar" style="display:none;">
+    <button type="button" class="act-btn" onclick="window.print()">Print / PDF</button>
+    <button type="button" class="act-btn" id="copy-btn">Copy Details</button>
+    <a class="act-btn act-wa" id="wa-btn" href="#" target="_blank" rel="noopener">
+      Share to WhatsApp (0783 499140)
+    </a>
+  </div>
+
+  <script>
+    const BACKEND_URL = "https://onrender.com";
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const tearBtn = document.getElementById("tear-btn");
+    const paper = document.getElementById("receipt-paper");
+    const zigZag = document.getElementById("zig-zag");
+
+    tearBtn.addEventListener("click", function() {
+      paper.classList.add("torn");
+      zigZag.classList.add("torn");
+      tearBtn.innerHTML = "<span>✅ Receipt Cut &amp; Torn</span>";
+    });
+
+    async function loadReceipt() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get("ref");
+      const badge = document.getElementById("status-badge");
+      const box = document.getElementById("receipt-content");
+
+      if (!ref) {
+        badge.textContent = "INVALID LINK";
+        badge.style.background = "#fee2e2";
+        badge.style.color = "#991b1b";
+        box.innerHTML = '<p style="text-align:center;font-size:0.85rem;">No order reference provided.</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(BACKEND_URL + "/api/receipt/" + encodeURIComponent(ref));
+        const data = await res.json();
+
+        if (!res.ok) {
+          badge.textContent = "UNVERIFIED";
+          badge.style.background = "#fee2e2";
+          badge.style.color = "#991b1b";
+          box.innerHTML = '<p style="text-align:center;font-size:0.85rem;">' + esc(data.error || "Receipt unavailable.") + '</p>';
+          return;
+        }
+
+        badge.textContent = "✓ PAID · VERIFIED M-PESA";
+        const dateStr = data.createdAt
+          ? new Date(data.createdAt).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })
+          : "Confirmed";
+
+        const itemsHtml = (data.items || new Array()).map(function(i) {
+          const lineTotal = Number(i.price) * Number(i.qty);
+          return '<div class="item-row">' +
+            '<div><strong>' + Number(i.qty) + 'x ' + esc(i.name) + '</strong>' +
+            '<div class="item-sub">' + esc(i.color || "Standard") + ' · Size ' + esc(i.size) + '</div></div>' +
+            '<div class="mono">KES ' + lineTotal.toLocaleString("en-KE") + '</div>' +
+          '</div>';
+        }).join("");
+
+        box.innerHTML =
+          '<div class="meta-grid mono">' +
+            '<div class="meta-row"><span>M-Pesa Code</span><strong>' + esc(data.mpesaReceipt) + '</strong></div>' +
+            '<div class="meta-row"><span>Date</span><strong>' + esc(dateStr) + '</strong></div>' +
+            '<div class="meta-row"><span>Customer</span><strong>' + esc(data.phoneMasked) + '</strong></div>' +
+            '<div class="meta-row"><span>Drop-off</span><strong>' + esc(data.deliveryLocation) + '</strong></div>' +
+          '</div>' +
+          '<div class="items-list">' + itemsHtml + '</div>' +
+          '<div class="totals mono">' +
+            (data.scoresUsed > 0 ? '<div class="meta-row"><span>Scores Redeemed</span><strong>-KES ' + Number(data.scoresUsed).toLocaleString("en-KE") + '</strong></div>' : '') +
+            '<div class="meta-row"><span>Scores Earned</span><strong>+' + Number(data.scoresEarned) + ' pts</strong></div>' +
+            '<div class="total-final"><span>TOTAL PAID</span><span>KES ' + Number(data.totalPaid).toLocaleString("en-KE") + '</span></div>' +
+          '</div>';
+
+        const plainText =
+          "NEVAXBAN OFFICIAL RECEIPT\n" +
+          "M-Pesa Code: " + data.mpesaReceipt + "\n" +
+          "Delivery Drop-off: " + data.deliveryLocation + "\n" +
+          "Total Paid: KES " + Number(data.totalPaid).toLocaleString("en-KE") + "\n" +
+          "Receipt Link: " + window.location.href;
+
+        document.getElementById("action-bar").style.display = "grid";
+        document.getElementById("wa-btn").href = "https://whatsapp.com" + encodeURIComponent(plainText);
+
+        const copyBtn = document.getElementById("copy-btn");
+        copyBtn.addEventListener("click", async function() {
+          try {
+            await navigator.clipboard.writeText(plainText);
+            copyBtn.textContent = "Copied ✓";
+          } catch (_e) {
+            copyBtn.textContent = "Use Print / PDF";
+          }
+        });
+      } catch (_err) {
+        badge.textContent = "SERVER WAKING UP";
+        box.innerHTML = '<p style="text-align:center;font-size:0.85rem;">Please refresh in a few seconds.</p>';
+      }
+    }
+
+    loadReceipt();
+  </script>
+</body>
+</html>

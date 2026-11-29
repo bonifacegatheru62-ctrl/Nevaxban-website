@@ -1,7 +1,7 @@
- // Replace with your live Render backend URL
+ // Live Render backend URL
 const BACKEND_URL = "https://onrender.com";
 
-const SOLD_OUT = [];
+const SOLD_OUT = new Array();
 const SOLD_OUT_SIZES = {};
 
 const SHOE_COLORS = {
@@ -43,9 +43,9 @@ function isMpesa(phone) {
 function loadSavedBag() {
   try {
     const parsed = JSON.parse(localStorage.getItem("nvx_bag") || "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed : new Array();
   } catch (_e) {
-    return [];
+    return new Array();
   }
 }
 
@@ -138,9 +138,8 @@ async function loadDynamicProducts() {
     const res = await fetchWithTimeout(`${BACKEND_URL}/api/products`, {}, 8000);
     if (!res.ok) return;
     const data = await res.json();
-    const products = Array.isArray(data.products) ? data.products : [];
+    const products = Array.isArray(data.products) ? data.products : new Array();
 
-    // Rebuild dynamic stock arrays cleanly
     SOLD_OUT.length = 0;
     Object.keys(SOLD_OUT_SIZES).forEach((k) => delete SOLD_OUT_SIZES[k]);
 
@@ -152,7 +151,7 @@ async function loadDynamicProducts() {
       activeNames.add(name.toLowerCase());
 
       const rawColors = String(p.colors || "Standard").split(",").map((c) => c.trim()).filter(Boolean);
-      const cleanColors = [];
+      const cleanColors = new Array();
 
       rawColors.forEach((c) => {
         const isColorOut = c.includes("[SOLD OUT]");
@@ -186,7 +185,6 @@ async function loadDynamicProducts() {
       }
     });
 
-    // Remove hardcoded cards deleted from Supabase (only when products table has at least 1 row)
     if (products.length > 0) {
       Array.from(rail.querySelectorAll(".card")).forEach((card) => {
         const cardName = (card.dataset.name || "").toLowerCase().trim();
@@ -196,7 +194,6 @@ async function loadDynamicProducts() {
       });
     }
 
-    // Insert brand-new shoes newest-first (products arrive ordered id DESC from server)
     const newShoes = products.filter((p) => {
       const name = String(p.name || "").toLowerCase().trim();
       return name && !Array.from(rail.querySelectorAll(".card")).some(
@@ -251,11 +248,10 @@ function setupShoeColorsAndStock() {
     const addBtn = card.querySelector("[data-add]");
     if (!colors || !row || !addBtn) return;
 
-    // Remove any previous color dropdown so re-running is completely safe
     row.querySelector(".color-label")?.remove();
 
     const sizeSelect = row.querySelector("select:not(.color-select)");
-    const outSizesForShoe = SOLD_OUT_SIZES[name.toLowerCase()] || [];
+    const outSizesForShoe = SOLD_OUT_SIZES[name.toLowerCase()] || new Array();
 
     const colorLabel = document.createElement("label");
     colorLabel.className = "color-label";
@@ -457,7 +453,7 @@ document.querySelector("#phone")?.addEventListener("input", (e) => {
 
 async function pollOrderConfirmation({ orderRef, phone, deliveryLocation, snapshotItems, chargedAmount, redeemedScores, note, payBtn }) {
   state.polling = true;
-  const maxAttempts = 24; // 24 * 3s = 72 seconds
+  const maxAttempts = 24;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     await new Promise((r) => setTimeout(r, 3000));
@@ -473,7 +469,7 @@ async function pollOrderConfirmation({ orderRef, phone, deliveryLocation, snapsh
 
       if (data.status === "COMPLETED") {
         state.polling = false;
-        state.items = [];
+        state.items = new Array();
         state.redeem = false;
         saveBag();
         fetchVerifiedScores(phone);
@@ -492,11 +488,17 @@ async function pollOrderConfirmation({ orderRef, phone, deliveryLocation, snapsh
           `Total Paid: KES ${chargedAmount}`
         );
 
+        const waUrl = "https://whatsapp.com" + waText;
+
         if (note) {
           note.innerHTML = `
-            <strong>Payment confirmed!</strong> Tap below to send your receipt to our rider:<br/>
-            <a href="https://wa.me{waText}" target="_blank" rel="noopener"
-               style="display:inline-block;margin-top:0.6rem;padding:0.6rem 1rem;border-radius:999px;background:#25d366;color:#fff;font-weight:700;text-align:center;width:100%;">
+            <strong>Payment confirmed!</strong> View your official receipt or send it to our rider:<br/>
+            <a href="receipt.html?ref=${encodeURIComponent(orderRef)}" target="_blank" rel="noopener"
+               style="display:inline-block;margin-top:0.6rem;padding:0.6rem 1rem;border-radius:999px;background:#0f4c92;color:#fff;font-weight:700;text-align:center;width:100%;">
+              Open &amp; Tear Official Receipt 🧾
+            </a>
+            <a href="${waUrl}" target="_blank" rel="noopener"
+               style="display:inline-block;margin-top:0.45rem;padding:0.6rem 1rem;border-radius:999px;background:#25d366;color:#fff;font-weight:700;text-align:center;width:100%;">
               Send Receipt to WhatsApp (0783 499140)
             </a>`;
         }
@@ -615,7 +617,6 @@ document.querySelector("#check-score-form")?.addEventListener("submit", (e) => {
   fetchVerifiedScores(lookupInput ? lookupInput.value : "", true);
 });
 
-// Non-blocking startup: render immediately, then sync live Supabase products
 setupShoeColorsAndStock();
 renderBag();
 if (state.phone) {
