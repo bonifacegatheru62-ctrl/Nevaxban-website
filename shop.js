@@ -1,5 +1,5 @@
  // Live Render backend URL
-const BACKEND_URL = "https://onrender.com";
+const BACKEND_URL = "https://nevaxban.onrender.com";
 
 const SOLD_OUT = new Array();
 const SOLD_OUT_SIZES = {};
