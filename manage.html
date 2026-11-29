@@ -1,0 +1,371 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Manage Shoes · Nevaxban Admin</title>
+  <link rel="stylesheet" href="styles.css?v=4" />
+  <style>
+    .admin-box { max-width: 34rem; margin: 2rem auto; background: #fff; padding: 1.5rem; border-radius: 1.25rem; border: 1px solid var(--line); display: grid; gap: 0.85rem; }
+    .admin-list { max-width: 34rem; margin: 1.5rem auto 3rem; display: grid; gap: 0.85rem; }
+    .admin-item { background: #fff; padding: 1rem; border-radius: 1rem; border: 1px solid var(--line); display: grid; gap: 0.65rem; }
+    .admin-top { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .admin-thumb { width: 3.5rem; height: 3.5rem; border-radius: 0.65rem; object-fit: cover; border: 1px solid var(--line); }
+    .admin-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .color-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-top: 0.35rem; }
+    .section-divider { border-top: 1px solid var(--line); padding-top: 0.45rem; }
+    .color-chip { border: 1px solid var(--line); border-radius: 999px; padding: 0.28rem 0.7rem; font-size: 0.78rem; font-weight: 600; background: #e7eef6; color: #0c2340; }
+    .color-chip.out { background: #fee2e2; border-color: #ef4444; color: #991b1b; text-decoration: line-through; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="bar">
+      <a class="wordmark" href="index.html">Nevaxban Admin</a>
+      <a href="sneakers.html" class="bag-btn" style="display:inline-flex;align-items:center;">View Live Store</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="add-shoe-form" class="admin-box">
+      <p class="kicker">No-Code Store Manager</p>
+      <h2 style="margin:0;">Add or Edit Shoes</h2>
+
+      <label>Admin Password
+        <input type="password" id="admin-pass" placeholder="Enter your Render ADMIN_PASSWORD" required />
+      </label>
+
+      <button type="button" id="import-original-btn" class="ghost" style="width:100%;">
+        Load Original 10 Shoes into Manager (1-Click)
+      </button>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:0.25rem 0;" />
+
+      <label>New Shoe Name
+        <input id="shoe-name" placeholder="e.g., Jordan 4 Retro" required />
+      </label>
+
+      <label>Price (KES)
+        <input type="number" id="shoe-price" placeholder="e.g., 6200" required />
+      </label>
+
+      <label>Badge Label
+        <input id="shoe-badge" value="New" placeholder="e.g., New, Hot, Classic" />
+      </label>
+
+      <label>Available Colors (separate with commas)
+        <input id="shoe-colors" placeholder="e.g., Military Black, Bred Reimagined, Black Cat" required />
+      </label>
+
+      <label>Short Description
+        <input id="shoe-blurb" placeholder="e.g., Clean leather finish built for Nairobi streets." />
+      </label>
+
+      <label>Upload Shoe Photo (JPEG, PNG, or WebP · Max 15 MB)
+        <input type="file" id="shoe-photo" accept="image/jpeg,image/png,image/webp" style="padding-top:0.55rem;" required />
+      </label>
+
+      <p id="admin-status" class="muted" style="font-weight:600;"></p>
+      <button type="submit" class="pay">Publish Shoe Live</button>
+    </form>
+
+    <div class="admin-list" id="admin-products"></div>
+  </main>
+
+  <script>
+    // Replace with your live Render backend URL
+    const BACKEND_URL = "https://onrender.com";
+
+    const ORIGINAL_TEN = [
+      { name: "Jordan 1", price: 4850, badge: "House", blurb: "Classic leather silhouette built for everyday Nairobi streets.", image_url: "images/jordan1.jpg", colors: "Royal Toe (Blue/Black), Chicago (Red/White), Panda (Black/White), Dark Mocha, University Blue" },
+      { name: "Jordan 14", price: 6500, badge: "New", blurb: "Sleek aerodynamic profile with responsive cushioning.", image_url: "images/jordan14.jpg", colors: "Black Toe (White/Black), Last Shot (Black/Red), Ferrari Red, Oxidized Green" },
+      { name: "Jordan 3", price: 6000, badge: "Classic", blurb: "Iconic mid-top comfort with signature heel support.", image_url: "images/jordan3.jpg", colors: "True Blue (White/Blue), White Cement, Black Cement, Fire Red" },
+      { name: "New Balance 9060", price: 5800, badge: "Popular", blurb: "Chunky sculpted midsole with breathable mesh and suede panels.", image_url: "images/nb9060.jpg", colors: "Sea Salt Cream, Rain Cloud Grey, Triple Black, Quartz Grey" },
+      { name: "Clarks", price: 4500, badge: "Smart", blurb: "Clean suede and leather finish made for office and smart-casual wear.", image_url: "images/clarks.jpg", colors: "Triple Black Suede, Maple (Tan Suede), Dark Brown Leather, Sand Suede" },
+      { name: "Jordan 4", price: 6200, badge: "Hot", blurb: "Netted side panels and visible Air unit for bold street style.", image_url: "images/jordan4.jpg", colors: "Military Black, Bred Reimagined, Black Cat (Triple Black), University Blue" },
+      { name: "Jordan 6", price: 6400, badge: "Court", blurb: "Reinforced toe box and sculpted heel tab for all-day grip.", image_url: "images/jordan6.jpg", colors: "Black Infrared, Carmine (White/Red), UNC (White/Blue), Metallic Silver" },
+      { name: "Jordan 9", price: 6300, badge: "High", blurb: "Minimalist high-top upper with quick-lace speed loops.", image_url: "images/jordan9.jpg", colors: "Space Jam (White/Black), University Gold, Chile Red, Cool Grey" },
+      { name: "Air Force", price: 4200, badge: "Essential", blurb: "Clean all-day rotation staple with durable stitched sole.", image_url: "images/airforce.jpg", colors: "Triple White, Triple Black, White / Black Swoosh, Supreme White" },
+      { name: "Jordan 11", price: 6500, badge: "Classic", blurb: "Patent leather mudguard and full-length cushioning for standout street style.", image_url: "images/jordan11.jpg", colors: "Concord (White/Black), Bred (Black/Red), Cool Grey, Jubilee" }
+    ];
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function encodeArg(str) {
+      return encodeURIComponent(String(str ?? "")).replace(/'/g, "%27");
+    }
+
+    function getPassword() {
+      const pw = document.querySelector("#admin-pass").value.trim();
+      if (!pw) {
+        alert("Enter your Admin Password at the top first.");
+        return "";
+      }
+      return pw;
+    }
+
+    async function adminCall(path, method, body = {}) {
+      const password = getPassword();
+      if (!password) return null;
+
+      try {
+        const res = await fetch(`${BACKEND_URL}${path}`, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-password": password
+          },
+          body: JSON.stringify({ password, ...body })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert(data.error || `Request failed (${res.status}).`);
+          return null;
+        }
+        return data;
+      } catch (_err) {
+        alert("Could not reach the server. It may be waking up—please wait a few seconds and try again.");
+        return null;
+      }
+    }
+
+    async function uploadPhoto(file, password) {
+      if (!file) throw new Error("Please select a shoe photo first.");
+      const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+      if (!allowed.has(file.type)) {
+        throw new Error("Please choose a JPEG, PNG, or WebP photo.");
+      }
+
+      const res = await fetch(`${BACKEND_URL}/api/admin/upload`, {
+        method: "POST",
+        headers: {
+          "Content-Type": file.type,
+          "x-admin-password": password
+        },
+        body: file
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Photo upload failed (${res.status}).`);
+      }
+      return data.image_url;
+    }
+
+    document.querySelector("#import-original-btn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      const password = getPassword();
+      const status = document.querySelector("#admin-status");
+      if (!password) return;
+
+      btn.disabled = true;
+      status.textContent = "Importing original 10 shoes...";
+
+      try {
+        const existingRes = await fetch(`${BACKEND_URL}/api/products`);
+        if (!existingRes.ok) {
+          throw new Error("Could not load existing products. Server may be waking up.");
+        }
+        const existingData = await existingRes.json();
+        const existingList = Array.isArray(existingData.products) ? existingData.products : [];
+        const existingNames = new Set(existingList.map((p) => String(p.name || "").toLowerCase().trim()));
+
+        for (const shoe of ORIGINAL_TEN) {
+          if (existingNames.has(shoe.name.toLowerCase().trim())) continue;
+          const created = await adminCall("/api/admin/products", "POST", shoe);
+          if (!created) {
+            status.textContent = "❌ Import stopped due to an error.";
+            return;
+          }
+        }
+        status.textContent = "✅ All 10 original shoes loaded into your manager!";
+        await loadAdminProducts();
+      } catch (err) {
+        status.textContent = "❌ " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.querySelector("#add-shoe-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = getPassword();
+      if (!password) return;
+
+      const status = document.querySelector("#admin-status");
+      const btn = e.target.querySelector(".pay");
+      btn.disabled = true;
+      status.textContent = "Uploading photo & publishing shoe...";
+
+      try {
+        const photoFile = document.querySelector("#shoe-photo").files[0];
+        const image_url = await uploadPhoto(photoFile, password);
+
+        const created = await adminCall("/api/admin/products", "POST", {
+          name: document.querySelector("#shoe-name").value.trim(),
+          price: Number(document.querySelector("#shoe-price").value),
+          badge: document.querySelector("#shoe-badge").value.trim(),
+          colors: document.querySelector("#shoe-colors").value.trim(),
+          blurb: document.querySelector("#shoe-blurb").value.trim(),
+          image_url
+        });
+
+        if (created) {
+          status.textContent = "✅ " + (created.message || "Shoe published live!");
+          const savedPass = document.querySelector("#admin-pass").value;
+          e.target.reset();
+          document.querySelector("#admin-pass").value = savedPass;
+          await loadAdminProducts();
+        } else {
+          status.textContent = "❌ Could not save shoe.";
+        }
+      } catch (err) {
+        status.textContent = "❌ " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function loadAdminProducts() {
+      const box = document.querySelector("#admin-products");
+      box.innerHTML = `<p class="muted" style="text-align:center;">Loading shoes...</p>`;
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/products`);
+        if (!res.ok) throw new Error("Server error");
+        const data = await res.json();
+        const products = Array.isArray(data.products) ? data.products : [];
+
+        if (products.length === 0) {
+          box.innerHTML = `<p class="muted" style="text-align:center;">No shoes in database yet. Tap "Load Original 10 Shoes" above or add a new shoe.</p>`;
+          return;
+        }
+
+        box.innerHTML = products.map((p) => {
+          const safeName = esc(p.name);
+          const safeImg = esc(p.image_url);
+          const encName = encodeArg(p.name);
+          const encColors = encodeArg(p.colors || "");
+          const encSizes = encodeArg(p.sold_out_sizes || "");
+
+          const colorList = String(p.colors || "").split(",").map((c) => c.trim()).filter(Boolean);
+          const colorButtons = colorList.map((rawColor, idx) => {
+            const isSoldOut = rawColor.includes("[SOLD OUT]");
+            const cleanName = esc(rawColor.replace("[SOLD OUT]", "").trim());
+            return `<button type="button" class="color-chip ${isSoldOut ? "out" : ""}"
+              onclick="toggleColorStock(${Number(p.id)}, ${idx}, '${encColors}')">
+              ${cleanName} ${isSoldOut ? "(Sold Out)" : "(Available)"}
+            </button>`;
+          }).join("");
+
+          const outSizes = String(p.sold_out_sizes || "").split(",").map((s) => s.trim()).filter(Boolean);
+          const sizeButtons = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"].map((sz) => {
+            const isSizeOut = outSizes.includes(sz);
+            return `<button type="button" class="color-chip ${isSizeOut ? "out" : ""}"
+              onclick="toggleSizeStock(${Number(p.id)}, '${sz}', '${encSizes}')">
+              ${sz}
+            </button>`;
+          }).join("");
+
+          return `
+            <div class="admin-item">
+              <div class="admin-top">
+                <div style="display:flex;align-items:center;gap:0.65rem;">
+                  <img src="${safeImg}" alt="${safeName}" class="admin-thumb" />
+                  <div>
+                    <strong>${safeName}</strong><br/>
+                    <span style="color:var(--sapphire);font-weight:700;">KES ${Number(p.price).toLocaleString()}</span>
+                  </div>
+                </div>
+                <div class="admin-btns">
+                  <button class="ghost" type="button" onclick="editPrice(${Number(p.id)}, '${encName}', ${Number(p.price)})">
+                    Edit Price
+                  </button>
+                  <button class="ghost" type="button" onclick="toggleStock(${Number(p.id)}, ${!p.in_stock})">
+                    ${p.in_stock ? "In Stock" : "All Sold Out"}
+                  </button>
+                  <button type="button" onclick="deleteProduct(${Number(p.id)}, '${encName}')"
+                    style="border:0;border-radius:999px;padding:0 0.85rem;min-height:2.5rem;background:#dc2626;color:#fff;font-weight:600;">
+                    Delete
+                  </button>
+                </div>
+              </div>
+              <div class="section-divider">
+                <p class="muted" style="font-size:0.78rem;margin:0;">Tap a color to toggle Available / Sold Out:</p>
+                <div class="color-pills">${colorButtons}</div>
+              </div>
+              <div class="section-divider">
+                <p class="muted" style="font-size:0.78rem;margin:0;">Tap a size to toggle Available / Out of Stock:</p>
+                <div class="color-pills">${sizeButtons}</div>
+              </div>
+            </div>`;
+        }).join("");
+      } catch (_err) {
+        box.innerHTML = `<p class="muted" style="text-align:center;">Server is waking up or unreachable. Wait a few seconds and refresh this page.</p>`;
+      }
+    }
+
+    window.editPrice = async function(id, encName, currentPrice) {
+      const name = decodeURIComponent(encName);
+      const input = prompt(`Enter new KES price for ${name}:`, currentPrice);
+      if (input === null) return;
+      const newPrice = Number(input.replace(/\D/g, ""));
+      if (!newPrice || newPrice <= 0) return alert("Enter a valid price in KES.");
+
+      const ok = await adminCall(`/api/admin/products/${id}`, "PATCH", { price: newPrice });
+      if (ok) await loadAdminProducts();
+    };
+
+    window.toggleColorStock = async function(id, colorIndex, encodedColors) {
+      const list = decodeURIComponent(encodedColors).split(",").map((c) => c.trim()).filter(Boolean);
+      const current = list[colorIndex];
+      if (!current) return;
+
+      if (current.includes("[SOLD OUT]")) {
+        list[colorIndex] = current.replace("[SOLD OUT]", "").trim();
+      } else {
+        list[colorIndex] = `${current} [SOLD OUT]`;
+      }
+
+      const ok = await adminCall(`/api/admin/products/${id}`, "PATCH", { colors: list.join(", ") });
+      if (ok) await loadAdminProducts();
+    };
+
+    window.toggleSizeStock = async function(id, size, encodedSizes) {
+      const list = decodeURIComponent(encodedSizes).split(",").map((s) => s.trim()).filter(Boolean);
+      const idx = list.indexOf(size);
+      if (idx > -1) {
+        list.splice(idx, 1);
+      } else {
+        list.push(size);
+      }
+
+      const ok = await adminCall(`/api/admin/products/${id}`, "PATCH", { sold_out_sizes: list.join(", ") });
+      if (ok) await loadAdminProducts();
+    };
+
+    window.toggleStock = async function(id, nextState) {
+      const ok = await adminCall(`/api/admin/products/${id}`, "PATCH", { in_stock: nextState });
+      if (ok) await loadAdminProducts();
+    };
+
+    window.deleteProduct = async function(id, encName) {
+      const name = decodeURIComponent(encName);
+      if (!confirm(`Delete "${name}" permanently from your store?`)) return;
+
+      const ok = await adminCall(`/api/admin/products/${id}`, "DELETE");
+      if (ok) await loadAdminProducts();
+    };
+
+    loadAdminProducts();
+  </script>
+</body>
+</html>
