@@ -445,10 +445,12 @@ select, input {
 .ig-link svg { width: 1.05rem; height: 1.05rem; }
 
 /* Bag Drawer */
-.backdrop {
+ .backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(12 35 64 / 0.4);
+  background: rgba(12, 35, 64, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 30;
 }
 
