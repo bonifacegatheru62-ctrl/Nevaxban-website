@@ -20,7 +20,6 @@ html, body {
   overflow-x: clip;
 }
 
-
 body {
   margin: 0;
   background-color: var(--paper);
@@ -445,7 +444,7 @@ select, input {
 .ig-link svg { width: 1.05rem; height: 1.05rem; }
 
 /* Bag Drawer */
- .backdrop {
+.backdrop {
   position: fixed;
   inset: 0;
   background: rgba(12, 35, 64, 0.72);
@@ -462,7 +461,13 @@ select, input {
   height: 100%;
   height: 100dvh;
   width: min(24rem, 100%);
-
+  background: var(--surface);
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  padding: 1.25rem;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
 }
 
 .drawer-head, .line, .line-actions {
@@ -558,9 +563,8 @@ select, input {
     min-height: 2.4rem;
     font-size: 0.88rem;
   }
-}
-/* Mobile Bag Drawer Polish (Bottom Sheet on Phones) */
-@media (max-width: 600px) {
+
+  /* Mobile Bag Drawer Bottom Sheet */
   .drawer {
     top: auto;
     bottom: 0;

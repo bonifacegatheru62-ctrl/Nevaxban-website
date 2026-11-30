@@ -312,7 +312,7 @@
   </div>
 
   <script>
-    const BACKEND_URL = "https://onrender.com";
+    const BACKEND_URL = "https://nevaxban.onrender.com";
 
     function esc(str) {
       return String(str ?? "")
@@ -375,6 +375,7 @@
         box.innerHTML =
           '<div class="meta-grid mono">' +
             '<div class="meta-row"><span>M-Pesa Code</span><strong>' + esc(data.mpesaReceipt) + '</strong></div>' +
+            '<div class="meta-row"><span>Security Seal</span><strong id="verifySeal">#' + esc(data.verifySeal) + '</strong></div>' +
             '<div class="meta-row"><span>Date</span><strong>' + esc(dateStr) + '</strong></div>' +
             '<div class="meta-row"><span>Customer</span><strong>' + esc(data.phoneMasked) + '</strong></div>' +
             '<div class="meta-row"><span>Drop-off</span><strong>' + esc(data.deliveryLocation) + '</strong></div>' +
@@ -389,12 +390,13 @@
         const plainText =
           "NEVAXBAN OFFICIAL RECEIPT\n" +
           "M-Pesa Code: " + data.mpesaReceipt + "\n" +
+          "Security Seal: #" + data.verifySeal + "\n" +
           "Delivery Drop-off: " + data.deliveryLocation + "\n" +
           "Total Paid: KES " + Number(data.totalPaid).toLocaleString("en-KE") + "\n" +
           "Receipt Link: " + window.location.href;
 
         document.getElementById("action-bar").style.display = "grid";
-        document.getElementById("wa-btn").href = "https://whatsapp.com" + encodeURIComponent(plainText);
+        document.getElementById("wa-btn").href = "https://" + "wa.me/254783499140?text=" + encodeURIComponent(plainText);
 
         const copyBtn = document.getElementById("copy-btn");
         copyBtn.addEventListener("click", async function() {

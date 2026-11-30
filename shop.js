@@ -488,7 +488,7 @@ async function pollOrderConfirmation({ orderRef, phone, deliveryLocation, snapsh
           `Total Paid: KES ${chargedAmount}`
         );
 
-        const waUrl = "https://whatsapp.com" + waText;
+        const waUrl = "https://" + "wa.me/254783499140?text=" + waText;
 
         if (note) {
           note.innerHTML = `
