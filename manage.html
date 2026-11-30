@@ -21,7 +21,15 @@
       --sans: "Outfit", sans-serif;
       --display: "Fraunces", serif;
     }
+
     * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
     body {
       margin: 0;
       font-family: var(--sans);
@@ -29,52 +37,83 @@
       color: var(--ink);
       line-height: 1.5;
     }
+
     .header {
       background: var(--surface);
       border-bottom: 1px solid var(--line);
-      padding: 0.9rem 1rem;
+      padding: 0.75rem 0;
       position: sticky;
       top: 0;
       z-index: 10;
     }
+
     .header-inner, .wrap {
-      width: min(56rem, calc(100% - 1.5rem));
+      width: min(56rem, calc(100% - 1.25rem));
       margin-inline: auto;
+      max-width: 100%;
     }
+
     .header-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
     }
+
     .brand {
       font-family: var(--display);
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       font-weight: 600;
       color: var(--sapphire);
       text-decoration: none;
+      white-space: nowrap;
     }
+
     .back-link {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--sapphire);
       text-decoration: none;
-      padding: 0.45rem 0.9rem;
+      padding: 0.45rem 0.85rem;
       border: 1px solid var(--line);
       border-radius: 999px;
+      white-space: nowrap;
     }
-    .wrap { padding: 1.5rem 0 3rem; display: grid; gap: 1.25rem; }
+
+    .wrap {
+      padding: 1rem 0 3rem;
+      display: grid;
+      gap: 1rem;
+      min-width: 0;
+    }
+
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 1.1rem;
-      padding: 1.2rem;
+      padding: 1rem;
+      min-width: 0;
+      max-width: 100%;
     }
+
     h1, h2 { font-family: var(--display); margin: 0 0 0.75rem; font-weight: 560; }
-    h1 { font-size: 1.7rem; }
-    h2 { font-size: 1.25rem; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    h1 { font-size: clamp(1.45rem, 5vw, 1.75rem); }
+    h2 { font-size: clamp(1.15rem, 4.2vw, 1.3rem); }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
     label {
       display: flex;
       flex-direction: column;
@@ -82,71 +121,109 @@
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--muted);
+      min-width: 0;
     }
+
     input {
-      min-height: 2.65rem;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 2.75rem;
       padding: 0 0.75rem;
       border: 1px solid var(--line);
       border-radius: 0.7rem;
       font: inherit;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       color: var(--ink);
       background: var(--paper);
     }
-    input[type="file"] { padding: 0.45rem; background: var(--surface); }
+
+    input[type="file"] {
+      padding: 0.45rem;
+      background: var(--surface);
+      font-size: 0.85rem;
+    }
+
     button {
       font: inherit;
       font-weight: 600;
       border-radius: 999px;
       cursor: pointer;
-      min-height: 2.65rem;
-      padding: 0 1.1rem;
+      min-height: 2.75rem;
+      padding: 0 1rem;
     }
+
     .btn-primary { background: var(--sapphire); color: #fff; border: 0; }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
     .btn-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
-    .status { font-size: 0.86rem; font-weight: 600; margin: 0.5rem 0 0; min-height: 1.2rem; color: var(--sapphire); }
+
+    .status {
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin: 0.5rem 0 0;
+      min-height: 1.2rem;
+      color: var(--sapphire);
+      word-break: break-word;
+    }
+
     .shoe-card {
       border: 1px solid var(--line);
       border-radius: 0.95rem;
-      padding: 0.9rem;
+      padding: 0.85rem;
       background: #f8fafc;
       display: grid;
-      gap: 0.65rem;
+      gap: 0.7rem;
+      min-width: 0;
+      max-width: 100%;
     }
+
     .shoe-top {
       display: flex;
       gap: 0.75rem;
       align-items: center;
+      min-width: 0;
     }
+
     .shoe-top img {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
       object-fit: cover;
       border-radius: 0.65rem;
       border: 1px solid var(--line);
       background: #fff;
     }
+
+    .shoe-controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
     .chip-row {
       display: flex;
       flex-wrap: wrap;
       gap: 0.35rem;
     }
+
     .chip {
-      min-height: 2rem;
-      padding: 0 0.65rem;
-      font-size: 0.78rem;
+      min-height: 2.25rem;
+      padding: 0 0.75rem;
+      font-size: 0.8rem;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: #fff;
       color: var(--ink);
     }
+
     .chip.out {
       background: #fee2e2;
       border-color: #fca5a5;
       color: #b91c1c;
       text-decoration: line-through;
     }
+
     .muted { color: var(--muted); }
 
     /* Bag-Style Order Cards */
@@ -154,10 +231,13 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 1rem;
-      padding: 1rem;
+      padding: 0.9rem;
       display: grid;
       gap: 0.65rem;
+      min-width: 0;
+      max-width: 100%;
     }
+
     .bag-order-head {
       display: flex;
       align-items: center;
@@ -165,7 +245,9 @@
       gap: 0.5rem;
       padding-bottom: 0.5rem;
       border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
     }
+
     .bag-line {
       display: flex;
       align-items: flex-start;
@@ -174,38 +256,46 @@
       padding: 0.5rem 0;
       border-bottom: 1px solid var(--line);
     }
+
     .bag-line strong {
       display: block;
       font-size: 0.95rem;
       color: var(--ink);
     }
+
     .bag-line p {
       margin: 0.15rem 0 0;
       font-size: 0.82rem;
       color: var(--muted);
     }
+
     .bag-meta {
       display: grid;
-      gap: 0.3rem;
+      gap: 0.35rem;
       font-size: 0.86rem;
+      word-break: break-word;
     }
+
     .bag-total {
       margin: 0.15rem 0 0;
       font-weight: 700;
       font-size: 0.98rem;
       color: var(--ink);
     }
+
     .bag-deliver-btn {
       width: 100%;
-      min-height: 2.75rem;
+      min-height: 2.85rem;
       border: 0;
       border-radius: 999px;
       background: var(--sapphire);
       color: #ffffff;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
     }
+
     .bag-deliver-btn:hover { background: var(--ink); }
+
     .review-alert {
       padding: 0.75rem 0.9rem;
       border-radius: 0.85rem;
@@ -214,6 +304,32 @@
       color: #b91c1c;
       font-size: 0.85rem;
       font-weight: 600;
+    }
+
+    /* Mobile Screen Polish */
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .shoe-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .shoe-controls .price-input {
+        grid-column: 1 / -1;
+      }
+
+      .shoe-controls button {
+        width: 100%;
+        padding: 0 0.65rem;
+        font-size: 0.86rem;
+      }
+
+      #publish-btn,
+      #seed-btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -227,23 +343,23 @@
 
   <main class="wrap">
     <section class="panel">
-      <p style="margin:0;font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--sapphire);font-weight:700;">No-Code Store Manager</p>
+      <p style="margin:0;font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--sapphire);font-weight:700;">No-Code Store Manager</p>
       <h1>Add or Edit Shoes</h1>
       <div class="grid-2">
         <label>Admin Password
           <input type="password" id="admin-pass" placeholder="Enter your ADMIN_PASSWORD" autocomplete="current-password" />
         </label>
         <div style="display:flex;align-items:end;">
-          <button type="button" class="btn-outline" id="seed-btn" style="width:100%;">Load Original 10 Shoes into Manager (1-Click)</button>
+          <button type="button" class="btn-outline" id="seed-btn" style="width:100%;">Load Original 10 Shoes (1-Click)</button>
         </div>
       </div>
       <p class="status" id="global-status"></p>
     </section>
 
     <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+      <div class="section-head">
         <h2 style="margin:0;">Delivery Bag · Active Orders</h2>
-        <button type="button" class="btn-outline" id="load-orders-btn" style="min-height:2.3rem;padding:0 0.85rem;">Refresh Orders</button>
+        <button type="button" class="btn-outline" id="load-orders-btn" style="min-height:2.35rem;padding:0 0.9rem;font-size:0.85rem;">Refresh Orders</button>
       </div>
       <div id="orders-list" style="display:grid;gap:0.85rem;margin-top:0.85rem;">
         <p class="muted" style="font-size:0.85rem;">Enter your admin password above and tap <strong>Refresh Orders</strong>.</p>
@@ -265,14 +381,14 @@
           <label>Badge Label
             <input id="new-badge" value="New" placeholder="e.g., New, Popular, House" />
           </label>
-          <label>Available Colors (separate with commas)
+          <label>Available Colors (comma separated)
             <input id="new-colors" placeholder="e.g., Black, White, Red" required />
           </label>
         </div>
         <label>Short Description
           <input id="new-blurb" placeholder="Clean Nairobi street rotation pair." />
         </label>
-        <label>Upload Shoe Photo (JPEG, PNG, or WebP · Max 15 MB)
+        <label>Upload Shoe Photo (JPEG, PNG, WebP · Max 15 MB)
           <input id="new-photo" type="file" accept="image/jpeg,image/png,image/webp" required />
         </label>
         <button type="submit" class="btn-primary" id="publish-btn">Publish Shoe Live</button>
@@ -281,9 +397,9 @@
     </section>
 
     <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+      <div class="section-head">
         <h2 style="margin:0;">2. Edit Live Shoes, Prices &amp; Sizes</h2>
-        <button type="button" class="btn-outline" id="refresh-btn" style="min-height:2.3rem;padding:0 0.85rem;">Refresh</button>
+        <button type="button" class="btn-outline" id="refresh-btn" style="min-height:2.35rem;padding:0 0.9rem;font-size:0.85rem;">Refresh</button>
       </div>
       <div id="products-list" style="display:grid;gap:0.85rem;margin-top:0.85rem;">
         <p class="muted" style="font-size:0.86rem;">Loading shoes...</p>
@@ -292,7 +408,7 @@
   </main>
 
   <script>
-    const BACKEND_URL = "https://nevaxban.onrender.com";
+    const BACKEND_URL = "https://" + "nevaxban." + "onrender.com";
     const ALL_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
 
     const ORIGINAL_10 = [
@@ -370,14 +486,14 @@
           list.innerHTML = '<p style="color:#b91c1c;font-size:0.85rem;">' + esc(data.error || "Could not load orders.") + '</p>';
           return;
         }
-        const orders = data.orders || [];
+        const orders = data.orders || new Array();
         if (orders.length === 0) {
           list.innerHTML = '<p class="muted" style="font-size:0.85rem;">No active paid orders right now.</p>';
           return;
         }
         list.innerHTML = "";
         orders.forEach(function(o) {
-          const itemsLines = (o.items || []).map(function(i) {
+          const itemsLines = (o.items || new Array()).map(function(i) {
             return '<div class="bag-line">' +
               '<div>' +
                 '<strong>' + esc(i.name) + '</strong>' +
@@ -400,7 +516,7 @@
           card.className = "bag-order-card";
           card.innerHTML =
             '<div class="bag-order-head">' +
-              '<strong style="font-family:var(--display);font-size:1.1rem;color:var(--sapphire);">' + esc(o.mpesa_receipt || "M-PESA ORDER") + '</strong>' +
+              '<strong style="font-family:var(--display);font-size:1.05rem;color:var(--sapphire);">' + esc(o.mpesa_receipt || "M-PESA ORDER") + '</strong>' +
               '<span class="muted" style="font-size:0.78rem;">' + esc(when) + '</span>' +
             '</div>' +
             '<div>' + itemsLines + '</div>' +
@@ -435,7 +551,7 @@
       try {
         const res = await fetch(BACKEND_URL + "/api/products");
         const data = await res.json();
-        const products = data.products || [];
+        const products = data.products || new Array();
 
         if (products.length === 0) {
           box.innerHTML = '<p class="muted" style="font-size:0.86rem;">No shoes in database yet. Tap <strong>Load Original 10 Shoes</strong> above or add a new shoe.</p>';
@@ -464,18 +580,18 @@
           card.innerHTML =
             '<div class="shoe-top">' +
               '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" />' +
-              '<div style="flex:1;">' +
+              '<div style="flex:1;min-width:0;">' +
                 '<strong style="font-size:1.05rem;">' + esc(p.name) + '</strong>' +
                 '<div class="muted" style="font-size:0.8rem;">' + esc(p.badge || "House") + ' · ' + (p.in_stock ? "In Stock" : "Sold Out") + '</div>' +
               '</div>' +
             '</div>' +
-            '<div style="display:flex;gap:0.45rem;align-items:center;">' +
-              '<input type="number" class="price-input" value="' + Number(p.price) + '" style="flex:1;min-height:2.4rem;" />' +
-              '<button type="button" class="btn-primary save-price-btn" style="min-height:2.4rem;">Save Price</button>' +
-              '<button type="button" class="btn-danger del-btn" style="min-height:2.4rem;">Delete</button>' +
+            '<div class="shoe-controls">' +
+              '<input type="number" class="price-input" value="' + Number(p.price) + '" />' +
+              '<button type="button" class="btn-primary save-price-btn">Save Price</button>' +
+              '<button type="button" class="btn-danger del-btn">Delete</button>' +
             '</div>' +
-            '<div><span style="font-size:0.75rem;font-weight:600;color:var(--muted);">Tap Color to Toggle In/Out of Stock:</span><div class="chip-row" style="margin-top:0.3rem;">' + colorChips + '</div></div>' +
-            '<div><span style="font-size:0.75rem;font-weight:600;color:var(--muted);">Tap Size to Toggle Out of Stock:</span><div class="chip-row" style="margin-top:0.3rem;">' + sizeChips + '</div></div>';
+            '<div><span style="font-size:0.75rem;font-weight:600;color:var(--muted);">Tap Color to Toggle In/Out of Stock:</span><div class="chip-row" style="margin-top:0.35rem;">' + colorChips + '</div></div>' +
+            '<div><span style="font-size:0.75rem;font-weight:600;color:var(--muted);">Tap Size to Toggle Out of Stock:</span><div class="chip-row" style="margin-top:0.35rem;">' + sizeChips + '</div></div>';
 
           card.querySelector(".save-price-btn").addEventListener("click", async function() {
             const pw = getPassword();
@@ -567,7 +683,7 @@
         }
 
         const existingNames = new Set(
-          (existingData.products || []).map(function(p) {
+          (existingData.products || new Array()).map(function(p) {
             return String(p.name || "").toLowerCase().trim();
           })
         );
