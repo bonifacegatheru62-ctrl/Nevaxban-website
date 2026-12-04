@@ -1,0 +1,360 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nevaxban</title>
+  <meta name="description" content="Nevaxban — shoes in Nairobi. Pay with M-Pesa. Your score starts at 0." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <style>
+    html, body { max-width: 100%; overflow-x: clip; }
+    .card, .card-body, .card .row, .card label { min-width: 0 !important; max-width: 100% !important; }
+    .card label { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; width: 100% !important; }
+    .card select { width: 100% !important; min-width: 0 !important; max-width: 100% !important; text-overflow: ellipsis; }
+
+    @media (max-width: 600px) {
+      .rail { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.65rem !important; }
+      .card-body .row {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.45rem !important;
+        width: 100% !important;
+      }
+      .card-body .row .add { width: 100% !important; margin: 0 !important; }
+      #check-score-form { display: flex !important; flex-direction: column !important; width: 100% !important; gap: 0.5rem !important; }
+      #check-score-form input, #check-score-form button { width: 100% !important; min-width: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="bar">
+      <a class="wordmark" href="index.html">
+        <img src="images/logo.jpg" alt="Nevaxban Logo" class="brand-logo" />
+        <span><small>Have a great time shopping</small></span>
+      </a>
+
+      <div class="actions">
+        <a class="wa-btn" href="https://wa.me/254783499140" target="_blank" rel="noopener" aria-label="WhatsApp 0783 499140">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+        <a class="score-pill" href="#score" aria-label="Credit score">
+          <span>Score</span>
+          <strong data-score>0</strong>
+        </a>
+        <button class="bag-btn" type="button" data-open-bag>Bag <span data-bag-count>0</span></button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Shop">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="sneakers.html">Shoes</a>
+      <a href="clothes.html">Clothes</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">Shoes and sneakers</p>
+        <h1>Nevaxban</h1>
+        <p class="lede">Choose a pair, pay with M-Pesa, and grow your score.</p>
+      </div>
+      <div class="hero-plates">
+        <div class="plate tone-court" data-look="court">
+          <img src="images/jordan1.jpg" alt="Featured Jordan 1" />
+        </div>
+        <div class="plate tone-breeze" data-look="breeze">
+          <img src="images/jordan4.jpg" alt="Featured Jordan 4" />
+        </div>
+      </div>
+    </section>
+
+    <section class="score-panel" id="score">
+      <p class="kicker">Your Nevaxban score</p>
+      <strong data-score>0</strong>
+      <p data-tier>Opening</p>
+      <p class="muted" data-spent>Nothing paid yet. Your score starts at 0.</p>
+      <form id="check-score-form" class="row" style="margin-top: 0.75rem;">
+        <input id="lookup-phone" inputmode="tel" placeholder="Enter M-Pesa number (0712...)" />
+        <button class="add" type="submit">Check Score</button>
+      </form>
+    </section>
+
+    <section class="section" id="house">
+      <h2>In the house</h2>
+      <p class="muted">Everything on the rails right now. Earn 50 scores with every pair confirmed via M-Pesa.</p>
+      <div class="rail">
+        
+        <!-- 1. Jordan 1 -->
+        <article class="card" data-id="shoe-jordan1" data-name="Jordan 1" data-price="4850">
+          <div class="plate tone-court" data-look="court">
+            <img src="images/jordan1.jpg" alt="Jordan 1" />
+          </div>
+          <div class="card-body">
+            <p class="badge">House</p>
+            <h3>Jordan 1</h3>
+            <p class="blurb">Classic leather silhouette built for everyday Nairobi streets.</p>
+            <p class="price">KES 4,850</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Jordan 1">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Jordan 14 -->
+        <article class="card" data-id="shoe-jordan14" data-name="Jordan 14" data-price="6500">
+          <div class="plate tone-night" data-look="night">
+            <img src="images/jordan14.jpg" alt="Jordan 14" />
+          </div>
+          <div class="card-body">
+            <p class="badge">New</p>
+            <h3>Jordan 14</h3>
+            <p class="blurb">Sleek aerodynamic profile with responsive cushioning.</p>
+            <p class="price">KES 6,500</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Jordan 14">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Jordan 3 -->
+        <article class="card" data-id="shoe-jordan3" data-name="Jordan 3" data-price="6000">
+          <div class="plate tone-harbor" data-look="harbor">
+            <img src="images/jordan3.jpg" alt="Jordan 3" />
+          </div>
+          <div class="card-body">
+            <h3>Jordan 3</h3>
+            <p class="blurb">Iconic mid-top comfort with signature heel support.</p>
+            <p class="price">KES 6,000</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Jordan 3">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. New Balance 9060 -->
+        <article class="card" data-id="shoe-nb9060" data-name="New Balance 9060" data-price="5800">
+          <div class="plate tone-atlas" data-look="atlas">
+            <img src="images/nb9060.jpg" alt="New Balance 9060" />
+          </div>
+          <div class="card-body">
+            <p class="badge">Popular</p>
+            <h3>New Balance 9060</h3>
+            <p class="blurb">Chunky sculpted midsole with breathable mesh and suede panels.</p>
+            <p class="price">KES 5,800</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for New Balance 9060">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Clarks -->
+        <article class="card" data-id="shoe-clarks" data-name="Clarks" data-price="4500">
+          <div class="plate tone-indigo" data-look="indigo">
+            <img src="images/clarks.jpg" alt="Clarks" />
+          </div>
+          <div class="card-body">
+            <p class="badge">Smart</p>
+            <h3>Clarks</h3>
+            <p class="blurb">Clean suede and leather finish made for office and smart-casual wear.</p>
+            <p class="price">KES 4,500</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Clarks">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Jordan 4 -->
+        <article class="card" data-id="shoe-jordan4" data-name="Jordan 4" data-price="6200">
+          <div class="plate tone-court" data-look="court">
+            <img src="images/jordan4.jpg" alt="Jordan 4" />
+          </div>
+          <div class="card-body">
+            <h3>Jordan 4</h3>
+            <p class="blurb">Netted side panels and visible Air unit for bold street style.</p>
+            <p class="price">KES 6,200</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Jordan 4">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Jordan 6 -->
+        <article class="card" data-id="shoe-jordan6" data-name="Jordan 6" data-price="6400">
+          <div class="plate tone-night" data-look="night">
+            <img src="images/jordan6.jpg" alt="Jordan 6" />
+          </div>
+          <div class="card-body">
+            <h3>Jordan 6</h3>
+            <p class="blurb">Reinforced toe box and sculpted heel tab for all-day grip.</p>
+            <p class="price">KES 6,400</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Jordan 6">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. Jordan 9 -->
+        <article class="card" data-id="shoe-jordan9" data-name="Jordan 9" data-price="6300">
+          <div class="plate tone-harbor" data-look="harbor">
+            <img src="images/jordan9.jpg" alt="Jordan 9" />
+          </div>
+          <div class="card-body">
+            <h3>Jordan 9</h3>
+            <p class="blurb">Minimalist high-top upper with quick-lace speed loops.</p>
+            <p class="price">KES 6,300</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Jordan 9">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9. Air Force -->
+        <article class="card" data-id="shoe-airforce" data-name="Air Force" data-price="4200">
+          <div class="plate tone-breeze" data-look="breeze">
+            <img src="images/airforce.jpg" alt="Air Force" />
+          </div>
+          <div class="card-body">
+            <p class="badge">Essential</p>
+            <h3>Air Force</h3>
+            <p class="blurb">Clean all-day rotation staple with durable stitched sole.</p>
+            <p class="price">KES 4,200</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Air Force">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 10. Jordan 11 -->
+        <article class="card" data-id="shoe-jordan11" data-name="Jordan 11" data-price="6500">
+          <div class="plate tone-night" data-look="night">
+            <img src="images/jordan11.jpg" alt="Jordan 11" />
+          </div>
+          <div class="card-body">
+            <p class="badge">Classic</p>
+            <h3>Jordan 11</h3>
+            <p class="blurb">Patent leather mudguard and full-length cushioning for standout street style.</p>
+            <p class="price">KES 6,500</p>
+            <div class="row">
+              <label>Size
+                <select aria-label="Size for Jordan 11">
+                  <option>36</option><option>37</option><option>38</option><option>39</option>
+                  <option selected>40</option><option>41</option><option>42</option><option>43</option>
+                  <option>44</option><option>45</option>
+                </select>
+              </label>
+              <button class="add" type="button" data-add>Add</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <p class="wordmark">Nevaxban</p>
+        <p class="muted">Shoes in Nairobi. Same-day delivery within Nairobi. 7-day size exchange on unworn pairs.</p>
+      </div>
+      <p class="muted">Score starts at 0 · 50 verified points per shoe paid with M-Pesa.</p>
+    </div>
+    <div class="wrap footer-social-bar">
+      <a href="tel:+254743713573" class="muted"><strong>Help Line:</strong> +254 743 713 573</a>
+      <a class="ig-link" href="https://www.instagram.com/nevaxban/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Follow @nevaxban on Instagram
+      </a>
+    </div>
+  </footer>
+
+  <div class="backdrop" id="backdrop" hidden data-close-bag></div>
+  <aside class="drawer" id="drawer" hidden aria-label="Bag">
+    <div class="drawer-head">
+      <h2>Your bag</h2>
+      <button class="ghost" type="button" data-close-bag>Close</button>
+    </div>
+    <div id="lines"></div>
+    <form id="pay-form">
+            <label>Delivery location (Nairobi)
+        <input id="location" name="location" autocomplete="street-address" placeholder="e.g., Uthiru, Westlands, CBD, Kilimani..." required />
+      </label>
+      <label>M-Pesa number
+        <input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="0712 345 678" />
+      </label>
+      <p class="note" id="pay-note"></p>
+      <button class="pay" type="submit">Pay with M-Pesa</button>
+    </form>
+  </aside>
+  <script src="shop.js"></script>
+</body>
+</html>
