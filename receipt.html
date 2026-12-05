@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Official Receipt · Nevaxban</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f4f7fb;
@@ -192,40 +192,47 @@
       margin: 0.5rem 0 0;
     }
 
-    /* Official Nevaxban ink stamp */
-    .nevaxban-stamp {
-      position: absolute;
-      bottom: 6.4rem;
-      right: 1.25rem;
+    /* Official Nevaxban ink stamp (appears only on a server-verified paid receipt) */
+    .stamp-wrap {
+      display: none;
+      justify-content: center;
+      margin: 0.7rem 0 0.1rem;
+    }
+
+    .stamp-wrap.show { display: flex; }
+
+    .stamp-svg {
+      width: 9rem;
+      height: 9rem;
       color: var(--sapphire);
-      border: 3px double var(--sapphire);
-      border-radius: 6px;
-      padding: 0.32rem 0.65rem;
-      font-family: "JetBrain Mono", monospace;
-      text-align: center;
-      transform: rotate(-14deg);
-      opacity: 0.22;
+      font-family: "JetBrains Mono", monospace;
+      transform: rotate(-12deg);
+      opacity: 0.88;
+      mix-blend-mode: multiply;
       pointer-events: none;
       user-select: none;
-      z-index: 4;
-      display: none;
+      animation: stampSlam 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) 0.9s both;
     }
 
-    .nevaxban-stamp .stamp-title{
-      display: block;
-      font-size: 0.95rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
+    .stamp-svg.delivered { color: #166534; }
+
+    @keyframes stampSlam {
+      from { transform: rotate(-12deg) scale(2.4); opacity: 0; }
+      to { transform: rotate(-12deg) scale(1); opacity: 0.88; }
     }
 
-    .nevaxban-stamp .stamp-sub{
-      display: block;
-      font-size: 0.56rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      border-top: 1px solid var(--sapphire);
-      margin-top: 2px;
-      padding-top: 2px;
+    @media (prefers-reduced-motion: reduce) {
+      .stamp-svg { animation: none; }
+    }
+
+    .score-note {
+      margin: 0.6rem 0 0;
+      padding: 0.5rem 0.65rem;
+      border-radius: 0.6rem;
+      background: #e7eef6;
+      color: #0c2340;
+      font-size: 0.74rem;
+      line-height: 1.4;
     }
 
     .tear-zone {
@@ -299,6 +306,7 @@
       body { background: #ffffff; padding: 0; }
       .printer-slot, .actions, .tear-zone { display: none; }
       .paper { box-shadow: none; border: 0; transform: none !important; }
+      .stamp-svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none; }
     }
   </style>
 </head>
@@ -322,17 +330,40 @@
         </p>
       </div>
 
-    </div> class="nevaxban-stamp" id="nevaxban-stamp">
-    <span class="stamp-title">NEVAXBAN</span>
-    <span class="stamp-sub">OFFICIAL &bull; PAID</span>
-  </div>
+      <div class="stamp-wrap" id="stamp-wrap">
+        <svg class="stamp-svg" id="stamp-svg" viewBox="0 0 200 200" role="img" aria-label="Official Nevaxban stamp">
+          <defs>
+            <path id="stampArcTop" d="M 30,100 A 70,70 0 0 1 170,100" />
+            <path id="stampArcBottom" d="M 22,100 A 78,78 0 0 0 178,100" />
+            <filter id="stampInk" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" />
+            </filter>
+          </defs>
+          <g filter="url(#stampInk)" fill="currentColor">
+            <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="4" />
+            <circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="100" cy="100" r="58" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <text font-size="14" font-weight="800" letter-spacing="3">
+              <textPath href="#stampArcTop" startOffset="50%" text-anchor="middle">NEVAXBAN &#8226; NAIROBI</textPath>
+            </text>
+            <text font-size="11" font-weight="700" letter-spacing="3">
+              <textPath href="#stampArcBottom" startOffset="50%" text-anchor="middle">OFFICIAL RECEIPT</textPath>
+            </text>
+            <text x="100" y="98" text-anchor="middle" font-size="34" font-weight="800" letter-spacing="3" id="stamp-word">PAID</text>
+            <text x="100" y="114" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="2">VERIFIED M-PESA</text>
+            <text x="100" y="130" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1" id="stamp-seal"></text>
+            <text x="100" y="144" text-anchor="middle" font-size="8.5" font-weight="600" letter-spacing="1" id="stamp-date"></text>
+          </g>
+        </svg>
+      </div>
 
       <div class="receipt-footer">
         <strong>Important Details:</strong>
         <ul>
           <li>24hrs size exchange on unworn pairs in original box.</li>
-          <li>Keep this receipt and your M-Pesa SMS for  verification.</li>
-          <li>50 verified scores (= KES 50) earned per pair paid.</li>
+          <li>Keep this receipt and your M-Pesa SMS for verification.</li>
+          <li>Earn 50 verified scores (= KES 50) per pair paid in full. Orders paid with scores do not earn new scores.</li>
         </ul>
         <p class="thank-you">Thank you for shopping with Nevaxban! 🙏</p>
       </div>
@@ -425,8 +456,28 @@
           '<div class="totals mono">' +
             (data.scoresUsed > 0 ? '<div class="meta-row"><span>Scores Redeemed</span><strong>-KES ' + Number(data.scoresUsed).toLocaleString("en-KE") + '</strong></div>' : '') +
             '<div class="meta-row"><span>Scores Earned</span><strong>+' + Number(data.scoresEarned) + ' pts</strong></div>' +
+            (data.scoresBalanceAfter !== null && data.scoresBalanceAfter !== undefined
+              ? '<div class="meta-row"><span>Scores Balance After</span><strong>' + Number(data.scoresBalanceAfter) + ' pts</strong></div>'
+              : '') +
             '<div class="total-final"><span>TOTAL PAID</span><span>KES ' + Number(data.totalPaid).toLocaleString("en-KE") + '</span></div>' +
           '</div>';
+
+        if (data.scoresUsed > 0) {
+          box.insertAdjacentHTML("beforeend",
+            '<p class="score-note">Scores were used on this order, so they have been spent and no new scores were earned on it.</p>');
+        }
+
+        // Stamp appears only for a receipt the server confirmed as paid
+        const delivered = data.status === "DELIVERED";
+        const wordEl = document.getElementById("stamp-word");
+        wordEl.textContent = delivered ? "DELIVERED" : "PAID";
+        wordEl.setAttribute("font-size", delivered ? "17" : "34");
+        document.getElementById("stamp-seal").textContent = "SEAL #" + (data.verifySeal || "");
+        document.getElementById("stamp-date").textContent = data.createdAt
+          ? new Date(data.createdAt).toLocaleDateString("en-KE", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase()
+          : "";
+        if (delivered) document.getElementById("stamp-svg").classList.add("delivered");
+        document.getElementById("stamp-wrap").classList.add("show");
 
         const plainText =
           "NEVAXBAN OFFICIAL RECEIPT\n" +
@@ -434,6 +485,8 @@
           "Security Seal: #" + data.verifySeal + "\n" +
           "Delivery Drop-off: " + data.deliveryLocation + "\n" +
           "Total Paid: KES " + Number(data.totalPaid).toLocaleString("en-KE") + "\n" +
+          (data.scoresUsed > 0 ? "Scores Used: -KES " + Number(data.scoresUsed).toLocaleString("en-KE") + "\n" : "") +
+          (data.scoresBalanceAfter !== null && data.scoresBalanceAfter !== undefined ? "Scores Balance After: " + Number(data.scoresBalanceAfter) + "\n" : "") +
           "Receipt Link: " + window.location.href;
 
         document.getElementById("action-bar").style.display = "grid";
