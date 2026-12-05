@@ -192,6 +192,42 @@
       margin: 0.5rem 0 0;
     }
 
+    /* Official Nevaxban ink stamp */
+    .nevaxban-stamp {
+      position: absolute;
+      bottom: 6.4rem;
+      right: 1.25rem;
+      color: var(--sapphire);
+      border: 3px double var(--sapphire);
+      border-radius: 6px;
+      padding: 0.32rem 0.65rem;
+      font-family: "JetBrain Mono", monospace;
+      text-align: center;
+      transform: rotate(-14deg);
+      opacity: 0.22;
+      pointer-events: none;
+      user-select: none;
+      z-index: 4;
+      display: none;
+    }
+
+    .nevaxban-stamp .stamp-title{
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    .nevaxban-stamp .stamp-sub{
+      display: block;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-top: 1px solid var(--sapphire);
+      margin-top: 2px;
+      padding-top: 2px;
+    }
+
     .tear-zone {
       margin-top: 0.95rem;
       padding-top: 0.65rem;
@@ -285,6 +321,11 @@
           Loading verified M-Pesa record...
         </p>
       </div>
+
+    </div> class="nevaxban-stamp" id="nevaxban-stamp">
+    <span class="stamp-title">NEVAXBAN</span>
+    <span class="stamp-sub">OFFICIAL &bull; PAID</span>
+  </div>
 
       <div class="receipt-footer">
         <strong>Important Details:</strong>
