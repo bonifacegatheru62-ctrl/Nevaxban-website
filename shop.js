@@ -1,6 +1,9 @@
  // Live Render backend URL
 const BACKEND_URL = "https://nevaxban.onrender.com";
 
+const MAX_QTY = 10;              // the server never charges more than 10 pairs of one item
+const ORDER_KEY = "nvx_last_order"; // remembers the last payment, so it survives page changes
+
 const SOLD_OUT = new Array();
 const SOLD_OUT_SIZES = {};
 
@@ -310,6 +313,21 @@ function setupShoeColorsAndStock() {
   });
 }
 
+// If you changed a price in manage.html, shoes already in a customer's bag follow the new price
+function syncBagPrices() {
+  let changed = false;
+  const cards = Array.from(document.querySelectorAll(".card"));
+  state.items.forEach((item) => {
+    const card = cards.find((c) => c.dataset.id === item.id);
+    const live = card ? Number(card.dataset.price) : NaN;
+    if (live > 0 && live !== Number(item.price)) {
+      item.price = live;
+      changed = true;
+    }
+  });
+  if (changed) saveBag();
+}
+
 function getTotals() {
   const subtotal = state.items.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
   const maxRedeemable = Math.max(0, subtotal - 1);
@@ -371,7 +389,7 @@ function renderBag() {
         <div class="line-actions">
           <button class="qty" type="button" data-qty-idx="${idx}" data-qty-delta="-1">-</button>
           <span>${Number(item.qty)}</span>
-          <button class="qty" type="button" data-qty-idx="${idx}" data-qty-delta="1">+</button>
+          <button class="qty" type="button" data-qty-idx="${idx}" data-qty-delta="1" ${Number(item.qty) >= MAX_QTY ? "disabled" : ""}>+</button>
         </div>
       </div>`
       )
@@ -384,7 +402,8 @@ function renderBag() {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.qtyIdx);
       const delta = Number(btn.dataset.qtyDelta);
-      state.items[idx].qty += delta;
+      if (!state.items[idx]) return;
+      state.items[idx].qty = Math.min(MAX_QTY, state.items[idx].qty + delta);
       if (state.items[idx].qty <= 0) {
         state.items.splice(idx, 1);
       }
@@ -418,10 +437,18 @@ document.addEventListener("click", (e) => {
 
   const existing = state.items.find((i) => i.id === id && i.size === size && i.color === color);
   if (existing) {
-    existing.qty += 1;
+    existing.qty = Math.min(MAX_QTY, existing.qty + 1);
   } else {
     state.items.push({ id, name, color, price, size, qty: 1 });
   }
+
+  // A new shopping round: clear the old "payment confirmed" text (the receipt stays in the banner)
+  const lastOrder = loadLastOrder();
+  if (!lastOrder || lastOrder.status !== "PENDING") {
+    const oldNote = document.querySelector("#pay-note");
+    if (oldNote) oldNote.textContent = "";
+  }
+
   saveBag();
   openBag();
 });
@@ -451,96 +478,246 @@ document.querySelector("#phone")?.addEventListener("input", (e) => {
   }
 });
 
-async function pollOrderConfirmation({ orderRef, phone, deliveryLocation, snapshotItems, chargedAmount, redeemedScores, note, payBtn }) {
+// ===================== Last-order memory (survives page changes) =====================
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+function loadLastOrder() {
+  try {
+    const o = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+    return o && typeof o === "object" && o.ref ? o : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function saveLastOrder(o) {
+  try {
+    if (o) localStorage.setItem(ORDER_KEY, JSON.stringify(o));
+    else localStorage.removeItem(ORDER_KEY);
+  } catch (_e) {}
+}
+
+function receiptUrl(ref) {
+  return "receipt.html?ref=" + encodeURIComponent(ref);
+}
+
+function absoluteReceiptUrl(ref) {
+  try {
+    return new URL(receiptUrl(ref), location.href).href;
+  } catch (_e) {
+    return receiptUrl(ref);
+  }
+}
+
+function whatsappReceiptUrl(o) {
+  const lines = (o.items || [])
+    .map((i) => `• ${i.qty}x ${i.name} (${i.color || "Standard"}, Size ${i.size})`)
+    .join("\n");
+  const text = encodeURIComponent(
+    `NEVAXBAN ORDER RECEIPT\n` +
+    `Order Ref: ${o.ref}\n` +
+    `M-Pesa Paid By: ${o.phone}\n` +
+    `Delivery Landmark: ${o.location}\n` +
+    `Items:\n${lines}\n` +
+    (o.redeemed > 0 ? `Scores Used: -KES ${o.redeemed}\n` : "") +
+    `Total Paid: KES ${o.charged}\n` +
+    `Verify receipt: ${absoluteReceiptUrl(o.ref)}`
+  );
+  return "https://" + "wa.me/254783499140?text=" + text;
+}
+
+const BTN_STYLE = "display:inline-block;margin-top:0.45rem;padding:0.6rem 1rem;border-radius:999px;font-weight:700;text-align:center;width:100%;color:#fff;border:0;font-size:0.9rem;";
+
+function receiptButtonsHtml(o) {
+  return `
+    <a href="${receiptUrl(o.ref)}" target="_blank" rel="noopener" style="${BTN_STYLE}background:#0f4c92;">Open &amp; Tear Official Receipt 🧾</a>
+    <a href="${whatsappReceiptUrl(o)}" target="_blank" rel="noopener" style="${BTN_STYLE}background:#25d366;">Send Receipt to WhatsApp (0783 499140)</a>`;
+}
+
+// Text shown inside the bag drawer for the current order state
+function setPayNote(o) {
+  const note = document.querySelector("#pay-note");
+  if (!note) return;
+  if (!o) {
+    note.textContent = "";
+    return;
+  }
+  if (o.status === "PENDING") {
+    note.textContent = "Prompt sent! Enter your M-Pesa PIN... Waiting for confirmation.";
+  } else if (o.status === "COMPLETED") {
+    note.innerHTML = `<strong>Payment confirmed!</strong> View your official receipt or send it to our rider:<br/>${receiptButtonsHtml(o)}`;
+  } else if (o.status === "CANCELLED") {
+    note.textContent = "Payment was canceled or failed. Your bag is saved—you can try again.";
+  } else if (o.status === "REVIEW") {
+    note.textContent = "Payment received with an amount mismatch. Please WhatsApp 0783 499140 with your M-Pesa SMS.";
+  } else {
+    note.textContent = "We could not confirm your payment yet. If money was deducted, please WhatsApp 0783 499140 with your M-Pesa SMS.";
+  }
+}
+
+// The small bar at the bottom of EVERY page: payment progress, then the receipt
+function renderOrderStatus() {
+  const o = loadLastOrder();
+  const age = o ? Date.now() - Number(o.startedAt || 0) : 0;
+  const pending = !!o && o.status === "PENDING";
+
+  // Block a second payment while the first is still being confirmed
+  const payBtn = document.querySelector("#pay-form .pay");
+  if (payBtn) payBtn.disabled = pending;
+
+  let visible = !!o && !o.dismissed;
+  if (visible && o.status === "COMPLETED") visible = age < 24 * 3600 * 1000;
+  else if (visible && o.status !== "PENDING") visible = age < 2 * 3600 * 1000;
+
+  let banner = document.getElementById("order-banner");
+
+  if (!visible) {
+    if (banner) banner.remove();
+    document.body.style.paddingBottom = "";
+    return;
+  }
+
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "order-banner";
+    banner.setAttribute("role", "status");
+    banner.style.cssText =
+      "position:fixed;left:0.6rem;right:0.6rem;bottom:calc(0.6rem + env(safe-area-inset-bottom));z-index:35;" +
+      "max-width:30rem;margin-inline:auto;padding:0.8rem 0.95rem;border-radius:1rem;background:#0c2340;color:#fff;" +
+      "box-shadow:0 10px 30px rgba(12,35,64,0.35);font-size:0.88rem;line-height:1.4;";
+    banner.addEventListener("click", (e) => {
+      const el = e.target.closest ? e.target.closest("[data-act]") : null;
+      const act = el && el.dataset ? el.dataset.act : "";
+      const cur = loadLastOrder();
+      if (!act || !cur) return;
+      if (act === "dismiss") {
+        cur.dismissed = true;
+        saveLastOrder(cur);
+        renderOrderStatus();
+      } else if (act === "bag") {
+        openBag();
+      } else if (act === "check") {
+        cur.status = "PENDING";
+        saveLastOrder(cur);
+        setPayNote(cur);
+        renderOrderStatus();
+        pollOrder(15);
+      }
+    });
+    document.body.appendChild(banner);
+  }
+
+  const small = "padding:0.4rem 0.8rem;border-radius:999px;border:0;font-weight:700;font-size:0.82rem;cursor:pointer;text-decoration:none;display:inline-block;";
+  const close = `<button type="button" data-act="dismiss" aria-label="Dismiss" style="${small}background:transparent;color:#d7e6f6;">✕</button>`;
+  const wa = `<a href="https://wa.me/254783499140" target="_blank" rel="noopener" style="${small}background:#25d366;color:#fff;">WhatsApp us</a>`;
+  let html = "";
+
+  if (o.status === "PENDING") {
+    html = `<div>⏳ <strong>Waiting for your M-Pesa payment</strong><br/><span style="color:#d7e6f6;">Enter your PIN on your phone. Order ${esc(o.ref)}</span></div>`;
+  } else if (o.status === "COMPLETED") {
+    html = `<div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:flex-start;"><div>✅ <strong>Payment confirmed</strong><br/><span style="color:#d7e6f6;">Order ${esc(o.ref)}</span></div>${close}</div>
+      <div style="display:flex;gap:0.45rem;margin-top:0.55rem;flex-wrap:wrap;">
+        <a href="${receiptUrl(o.ref)}" target="_blank" rel="noopener" style="${small}background:#0f4c92;color:#fff;">View receipt 🧾</a>
+        <a href="${whatsappReceiptUrl(o)}" target="_blank" rel="noopener" style="${small}background:#25d366;color:#fff;">Send to WhatsApp</a>
+      </div>`;
+  } else if (o.status === "CANCELLED") {
+    html = `<div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:flex-start;"><div>Payment was not completed. Your bag is saved.</div>${close}</div>
+      <div style="margin-top:0.55rem;"><button type="button" data-act="bag" style="${small}background:#0f4c92;color:#fff;">Try again</button></div>`;
+  } else if (o.status === "REVIEW") {
+    html = `<div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:flex-start;"><div>We received your payment but need to check it. Please WhatsApp us with your M-Pesa SMS.</div>${close}</div>
+      <div style="margin-top:0.55rem;">${wa}</div>`;
+  } else {
+    html = `<div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:flex-start;"><div>We could not confirm your payment yet. If M-Pesa charged you, tap <em>Check again</em> or WhatsApp us.</div>${close}</div>
+      <div style="display:flex;gap:0.45rem;margin-top:0.55rem;flex-wrap:wrap;"><button type="button" data-act="check" style="${small}background:#0f4c92;color:#fff;">Check again</button>${wa}</div>`;
+  }
+
+  banner.innerHTML = html;
+  document.body.style.paddingBottom = "6.5rem"; // so the bar never covers the footer
+}
+
+// Removes ONLY what was paid for, so shoes added while waiting stay in the bag
+function removePaidItems(paid) {
+  (paid || []).forEach((p) => {
+    const idx = state.items.findIndex((i) => i.id === p.id && i.size === p.size && i.color === p.color);
+    if (idx === -1) return;
+    state.items[idx].qty -= Number(p.qty);
+    if (state.items[idx].qty <= 0) state.items.splice(idx, 1);
+  });
+  saveBag();
+}
+
+async function fetchOrderStatus(ref) {
+  try {
+    const res = await fetchWithTimeout(`${BACKEND_URL}/api/order-status/${encodeURIComponent(ref)}`, {}, 8000);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data && data.status ? String(data.status) : null;
+  } catch (_err) {
+    return null;
+  }
+}
+
+function finishOrder(status) {
+  const o = loadLastOrder();
+  if (!o) return;
+  o.status = status;
+
+  if (status === "COMPLETED" && !o.bagCleared) {
+    removePaidItems(o.items);
+    o.bagCleared = true;
+    state.redeem = false;
+    fetchVerifiedScores(o.phone); // the Score pill refreshes on every page
+  }
+
+  saveLastOrder(o);
+  setPayNote(o);
+  renderOrderStatus();
+}
+
+async function pollOrder(maxAttempts = 40) {
+  if (state.polling) return;
   state.polling = true;
-  const maxAttempts = 24;
+  try {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const o = loadLastOrder();
+      if (!o || o.status !== "PENDING") return;
 
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    await new Promise((r) => setTimeout(r, 3000));
+      await sleep(attempt === 0 ? 2500 : 3000);
 
-    try {
-      const res = await fetchWithTimeout(
-        `${BACKEND_URL}/api/order-status/${encodeURIComponent(orderRef)}`,
-        {},
-        8000
-      );
-      if (!res.ok) continue;
-      const data = await res.json();
-
-      if (data.status === "COMPLETED") {
-        state.polling = false;
-        state.items = new Array();
-        state.redeem = false;
-        saveBag();
-        fetchVerifiedScores(phone);
-
-        const itemsSummary = snapshotItems
-          .map((i) => `• ${i.qty}x ${i.name} (${i.color || "Standard"}, Size ${i.size})`)
-          .join("\n");
-
-        const waText = encodeURIComponent(
-          `NEVAXBAN ORDER RECEIPT\n` +
-          `Order Ref: ${orderRef}\n` +
-          `M-Pesa Paid By: ${phone}\n` +
-          `Delivery Landmark: ${deliveryLocation}\n` +
-          `Items:\n${itemsSummary}\n` +
-          (redeemedScores > 0 ? `Scores Used: -KES ${redeemedScores}\n` : "") +
-          `Total Paid: KES ${chargedAmount}`
-        );
-
-        const waUrl = "https://" + "wa.me/254783499140?text=" + waText;
-
-        if (note) {
-          note.innerHTML = `
-            <strong>Payment confirmed!</strong> View your official receipt or send it to our rider:<br/>
-            <a href="receipt.html?ref=${encodeURIComponent(orderRef)}" target="_blank" rel="noopener"
-               style="display:inline-block;margin-top:0.6rem;padding:0.6rem 1rem;border-radius:999px;background:#0f4c92;color:#fff;font-weight:700;text-align:center;width:100%;">
-              Open &amp; Tear Official Receipt 🧾
-            </a>
-            <a href="${waUrl}" target="_blank" rel="noopener"
-               style="display:inline-block;margin-top:0.45rem;padding:0.6rem 1rem;border-radius:999px;background:#25d366;color:#fff;font-weight:700;text-align:center;width:100%;">
-              Send Receipt to WhatsApp (0783 499140)
-            </a>`;
-        }
-        if (payBtn) payBtn.disabled = false;
+      const status = await fetchOrderStatus(o.ref);
+      if (status === "COMPLETED" || status === "CANCELLED" || status === "REVIEW") {
+        finishOrder(status);
         return;
       }
-
-      if (data.status === "CANCELLED") {
-        state.polling = false;
-        if (note) note.textContent = "Payment was canceled or failed. Your bag is saved—you can try again.";
-        if (payBtn) payBtn.disabled = false;
-        return;
-      }
-
-      if (data.status === "REVIEW") {
-        state.polling = false;
-        if (note) {
-          note.textContent = "Payment received with an amount mismatch. Please WhatsApp 0783 499140 with your M-Pesa SMS.";
-        }
-        if (payBtn) payBtn.disabled = false;
-        return;
-      }
-    } catch (_err) {
-      // Keep polling on transient network errors
     }
-  }
 
-  state.polling = false;
-  if (note) {
-    note.textContent = "Confirmation timed out. If money was deducted, please WhatsApp 0783 499140 with your M-Pesa SMS.";
+    const o = loadLastOrder();
+    if (o && o.status === "PENDING") {
+      o.status = "TIMEOUT";
+      saveLastOrder(o);
+      setPayNote(o);
+    }
+  } finally {
+    state.polling = false;
+    renderOrderStatus();
   }
-  if (payBtn) payBtn.disabled = false;
 }
 
 document.querySelector("#pay-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (state.polling) return;
 
   const note = document.querySelector("#pay-note");
   const phoneInput = document.querySelector("#phone");
   const locInput = document.querySelector("#location");
   const payBtn = event.target.querySelector(".pay");
+
+  const lastOrder = loadLastOrder();
+  if (state.polling || (lastOrder && lastOrder.status === "PENDING")) {
+    if (note) note.textContent = "Your last payment is still being confirmed. Please wait a moment before paying again.";
+    return;
+  }
 
   const phone = normalizePhone(phoneInput instanceof HTMLInputElement ? phoneInput.value : "");
   const deliveryLocation = locInput instanceof HTMLInputElement ? locInput.value.trim() : "";
@@ -558,11 +735,11 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
     return;
   }
 
-  const { discount } = getTotals();
+  const { discount, finalTotal } = getTotals();
   const snapshotItems = state.items.map((item) => ({ ...item }));
 
   if (payBtn) payBtn.disabled = true;
-  if (note) note.textContent = "Sending M-Pesa prompt to your phone...";
+  if (note) note.textContent = "Sending M-Pesa prompt to your phone... (can take up to 30 seconds)";
 
   try {
     const response = await fetchWithTimeout(
@@ -580,7 +757,7 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
       40000
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
       if (note) note.textContent = data.error || "Could not send M-Pesa prompt.";
@@ -591,22 +768,35 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
     localStorage.setItem("nvx_phone", phone);
     state.phone = phone;
 
-    if (note) {
-      note.textContent = "Prompt sent! Enter your M-Pesa PIN... Waiting for confirmation.";
+    // Remember this payment, so it is still tracked if the customer leaves this page
+    const order = {
+      ref: data.orderRef,
+      phone,
+      location: deliveryLocation,
+      items: snapshotItems,
+      charged: data.chargedAmount,
+      redeemed: data.redeemedScores || 0,
+      startedAt: Date.now(),
+      status: "PENDING",
+      bagCleared: false,
+      dismissed: false
+    };
+    saveLastOrder(order);
+    setPayNote(order);
+
+    // The server always charges the current price: tell the customer if it differs from what they saw
+    if (note && Number(data.chargedAmount) !== finalTotal) {
+      note.textContent = `Prompt sent for ${kes(data.chargedAmount)} (prices were updated). Enter your M-Pesa PIN... Waiting for confirmation.`;
     }
 
-    await pollOrderConfirmation({
-      orderRef: data.orderRef,
-      phone,
-      deliveryLocation,
-      snapshotItems,
-      chargedAmount: data.chargedAmount,
-      redeemedScores: data.redeemedScores,
-      note,
-      payBtn
-    });
-  } catch (_err) {
-    if (note) note.textContent = "Network error or server waking up. Please try again.";
+    renderOrderStatus();
+    pollOrder();
+  } catch (err) {
+    if (note) {
+      note.textContent = err && err.name === "AbortError"
+        ? "The payment server is slow to respond. Please wait a minute and try again."
+        : "Network error or server waking up. Please try again.";
+    }
     if (payBtn) payBtn.disabled = false;
   }
 });
@@ -627,4 +817,43 @@ if (state.phone) {
 
 loadDynamicProducts().then(() => {
   setupShoeColorsAndStock();
+  syncBagPrices();
 });
+
+// Customer paid and came back (or opened another page): pick up exactly where we left off
+(async function resumeLastOrder() {
+  const o = loadLastOrder();
+  if (!o) return;
+
+  const age = Date.now() - Number(o.startedAt || 0);
+  if (age > 24 * 3600 * 1000) {
+    saveLastOrder(null);
+    return;
+  }
+
+  if (o.status === "COMPLETED" && !o.bagCleared) {
+    finishOrder("COMPLETED"); // completed in another tab before the bag was cleared
+    return;
+  }
+
+  if (o.status === "PENDING" || o.status === "TIMEOUT") {
+    const status = await fetchOrderStatus(o.ref);
+    if (status === "COMPLETED" || status === "CANCELLED" || status === "REVIEW") {
+      finishOrder(status);
+      return;
+    }
+    if (o.status === "PENDING" && age < 30 * 60 * 1000) {
+      setPayNote(o);
+      renderOrderStatus();
+      pollOrder();
+      return;
+    }
+    if (o.status === "PENDING") {
+      o.status = "TIMEOUT";
+      saveLastOrder(o);
+    }
+  }
+
+  setPayNote(loadLastOrder());
+  renderOrderStatus();
+})();

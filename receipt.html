@@ -302,8 +302,25 @@
       font-weight: 700;
     }
 
+    .back-link {
+      width: 100%;
+      max-width: 23rem;
+      margin-top: 0.75rem;
+      min-height: 2.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--sapphire);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
     @media print {
       body { background: #ffffff; padding: 0; }
+      .back-link { display: none; }
       .printer-slot, .actions, .tear-zone { display: none; }
       .paper { box-shadow: none; border: 0; transform: none !important; }
       .stamp-svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none; }
@@ -383,6 +400,8 @@
     </a>
   </div>
 
+  <a class="back-link" href="sneakers.html">&larr; Continue shopping</a>
+
   <script>
     const BACKEND_URL = "https://nevaxban.onrender.com";
 
@@ -404,7 +423,8 @@
       tearBtn.innerHTML = "<span>✅ Receipt Cut &amp; Torn</span>";
     });
 
-    async function loadReceipt() {
+    async function loadReceipt(attempt) {
+      attempt = attempt || 0;
       const params = new URLSearchParams(window.location.search);
       const ref = params.get("ref");
       const badge = document.getElementById("status-badge");
@@ -446,6 +466,7 @@
 
         box.innerHTML =
           '<div class="meta-grid mono">' +
+            '<div class="meta-row"><span>Order</span><strong>' + esc(data.orderRef) + '</strong></div>' +
             '<div class="meta-row"><span>M-Pesa Code</span><strong>' + esc(data.mpesaReceipt) + '</strong></div>' +
             '<div class="meta-row"><span>Security Seal</span><strong id="verifySeal">#' + esc(data.verifySeal) + '</strong></div>' +
             '<div class="meta-row"><span>Date</span><strong>' + esc(dateStr) + '</strong></div>' +
@@ -481,6 +502,7 @@
 
         const plainText =
           "NEVAXBAN OFFICIAL RECEIPT\n" +
+          "Order: " + data.orderRef + "\n" +
           "M-Pesa Code: " + data.mpesaReceipt + "\n" +
           "Security Seal: #" + data.verifySeal + "\n" +
           "Delivery Drop-off: " + data.deliveryLocation + "\n" +
@@ -503,7 +525,12 @@
         });
       } catch (_err) {
         badge.textContent = "SERVER WAKING UP";
-        box.innerHTML = '<p style="text-align:center;font-size:0.85rem;">Please refresh in a few seconds.</p>';
+        if (attempt < 8) {
+          box.innerHTML = '<p style="text-align:center;font-size:0.85rem;">Loading your receipt... retrying automatically.</p>';
+          setTimeout(function () { loadReceipt(attempt + 1); }, 5000);
+        } else {
+          box.innerHTML = '<p style="text-align:center;font-size:0.85rem;">Could not load right now. Please refresh in a minute, or WhatsApp 0783 499140.</p>';
+        }
       }
     }
 
