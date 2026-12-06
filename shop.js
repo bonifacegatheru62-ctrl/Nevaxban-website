@@ -547,7 +547,7 @@ function setPayNote(o) {
   if (o.status === "PENDING") {
     note.textContent = "Prompt sent! Enter your M-Pesa PIN... Waiting for confirmation.";
   } else if (o.status === "COMPLETED") {
-    note.innerHTML = `<strong>Payment confirmed!</strong> View your official receipt or send it to our rider:<br/>${receiptButtonsHtml(o)}`;
+    note.innerHTML = `<strong>Payment confirmed!</strong> View your official receipt or send it to our dispatcher:<br/>${receiptButtonsHtml(o)}`;
   } else if (o.status === "CANCELLED") {
     note.textContent = "Payment was canceled or failed. Your bag is saved—you can try again.";
   } else if (o.status === "REVIEW") {
