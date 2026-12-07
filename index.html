@@ -8,27 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
-  <style>
-    html, body { max-width: 100%; overflow-x: clip; }
-    .card, .card-body, .card .row, .card label { min-width: 0 !important; max-width: 100% !important; }
-    .card label { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; width: 100% !important; }
-    .card select { width: 100% !important; min-width: 0 !important; max-width: 100% !important; text-overflow: ellipsis; }
-
-    @media (max-width: 600px) {
-      .rail { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.65rem !important; }
-      .card-body .row {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 0.45rem !important;
-        width: 100% !important;
-      }
-      .card-body .row .add { width: 100% !important; margin: 0 !important; }
-      #check-score-form { display: flex !important; flex-direction: column !important; width: 100% !important; gap: 0.5rem !important; }
-      #check-score-form input, #check-score-form button { width: 100% !important; min-width: 0 !important; }
-    }
-  </style>
+  <meta name="theme-color" content="#f4f7fb" />
+  <script>document.documentElement.classList.add("nvx-boot");setTimeout(function(){document.documentElement.classList.remove("nvx-boot")},2500);</script>
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <header class="header">
@@ -66,10 +48,10 @@
       </div>
       <div class="hero-plates">
         <div class="plate tone-court" data-look="court">
-          <img src="images/jordan1.jpg" alt="Featured Jordan 1" />
+          <img fetchpriority="high" decoding="async" src="images/jordan1.jpg" alt="Featured Jordan 1" />
         </div>
         <div class="plate tone-breeze" data-look="breeze">
-          <img src="images/jordan4.jpg" alt="Featured Jordan 4" />
+          <img decoding="async" src="images/jordan4.jpg" alt="Featured Jordan 4" />
         </div>
       </div>
     </section>
@@ -93,7 +75,7 @@
         <!-- 1. Jordan 1 -->
         <article class="card" data-id="shoe-jordan1" data-name="Jordan 1" data-price="4850">
           <div class="plate tone-court" data-look="court">
-            <img src="images/jordan1.jpg" alt="Jordan 1" />
+            <img decoding="async" src="images/jordan1.jpg" alt="Jordan 1" />
           </div>
           <div class="card-body">
             <p class="badge">House</p>
@@ -116,7 +98,7 @@
         <!-- 2. Jordan 14 -->
         <article class="card" data-id="shoe-jordan14" data-name="Jordan 14" data-price="6500">
           <div class="plate tone-night" data-look="night">
-            <img src="images/jordan14.jpg" alt="Jordan 14" />
+            <img decoding="async" src="images/jordan14.jpg" alt="Jordan 14" />
           </div>
           <div class="card-body">
             <p class="badge">New</p>
@@ -139,7 +121,7 @@
         <!-- 3. Jordan 3 -->
         <article class="card" data-id="shoe-jordan3" data-name="Jordan 3" data-price="6000">
           <div class="plate tone-harbor" data-look="harbor">
-            <img src="images/jordan3.jpg" alt="Jordan 3" />
+            <img decoding="async" src="images/jordan3.jpg" alt="Jordan 3" />
           </div>
           <div class="card-body">
             <h3>Jordan 3</h3>
@@ -161,7 +143,7 @@
         <!-- 4. New Balance 9060 -->
         <article class="card" data-id="shoe-nb9060" data-name="New Balance 9060" data-price="5800">
           <div class="plate tone-atlas" data-look="atlas">
-            <img src="images/nb9060.jpg" alt="New Balance 9060" />
+            <img decoding="async" src="images/nb9060.jpg" alt="New Balance 9060" />
           </div>
           <div class="card-body">
             <p class="badge">Popular</p>
@@ -184,7 +166,7 @@
         <!-- 5. Clarks -->
         <article class="card" data-id="shoe-clarks" data-name="Clarks" data-price="4500">
           <div class="plate tone-indigo" data-look="indigo">
-            <img src="images/clarks.jpg" alt="Clarks" />
+            <img loading="lazy" decoding="async" src="images/clarks.jpg" alt="Clarks" />
           </div>
           <div class="card-body">
             <p class="badge">Smart</p>
@@ -207,7 +189,7 @@
         <!-- 6. Jordan 4 -->
         <article class="card" data-id="shoe-jordan4" data-name="Jordan 4" data-price="6200">
           <div class="plate tone-court" data-look="court">
-            <img src="images/jordan4.jpg" alt="Jordan 4" />
+            <img loading="lazy" decoding="async" src="images/jordan4.jpg" alt="Jordan 4" />
           </div>
           <div class="card-body">
             <h3>Jordan 4</h3>
@@ -229,7 +211,7 @@
         <!-- 7. Jordan 6 -->
         <article class="card" data-id="shoe-jordan6" data-name="Jordan 6" data-price="6400">
           <div class="plate tone-night" data-look="night">
-            <img src="images/jordan6.jpg" alt="Jordan 6" />
+            <img loading="lazy" decoding="async" src="images/jordan6.jpg" alt="Jordan 6" />
           </div>
           <div class="card-body">
             <h3>Jordan 6</h3>
@@ -251,7 +233,7 @@
         <!-- 8. Jordan 9 -->
         <article class="card" data-id="shoe-jordan9" data-name="Jordan 9" data-price="6300">
           <div class="plate tone-harbor" data-look="harbor">
-            <img src="images/jordan9.jpg" alt="Jordan 9" />
+            <img loading="lazy" decoding="async" src="images/jordan9.jpg" alt="Jordan 9" />
           </div>
           <div class="card-body">
             <h3>Jordan 9</h3>
@@ -273,7 +255,7 @@
         <!-- 9. Air Force -->
         <article class="card" data-id="shoe-airforce" data-name="Air Force" data-price="4200">
           <div class="plate tone-breeze" data-look="breeze">
-            <img src="images/airforce.jpg" alt="Air Force" />
+            <img loading="lazy" decoding="async" src="images/airforce.jpg" alt="Air Force" />
           </div>
           <div class="card-body">
             <p class="badge">Essential</p>
@@ -296,7 +278,7 @@
         <!-- 10. Jordan 11 -->
         <article class="card" data-id="shoe-jordan11" data-name="Jordan 11" data-price="6500">
           <div class="plate tone-night" data-look="night">
-            <img src="images/jordan11.jpg" alt="Jordan 11" />
+            <img loading="lazy" decoding="async" src="images/jordan11.jpg" alt="Jordan 11" />
           </div>
           <div class="card-body">
             <p class="badge">Classic</p>
@@ -355,6 +337,6 @@
       <button class="pay" type="submit">Pay with M-Pesa</button>
     </form>
   </aside>
-  <script src="shop.js"></script>
+  <script src="shop.js?v=8" defer></script>
 </body>
 </html>

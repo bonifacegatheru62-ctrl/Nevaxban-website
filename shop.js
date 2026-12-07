@@ -3,6 +3,8 @@ const BACKEND_URL = "https://nevaxban.onrender.com";
 
 const MAX_QTY = 10;              // the server never charges more than 10 pairs of one item
 const ORDER_KEY = "nvx_last_order"; // remembers the last payment, so it survives page changes
+const PRODUCTS_KEY = "nvx_products_v1"; // last known shoes/prices, so pages open instantly
+const SCORE_KEY = "nvx_score_v1";       // last known score, so the Score pill never flashes 0
 
 const SOLD_OUT = new Array();
 const SOLD_OUT_SIZES = {};
@@ -71,7 +73,16 @@ const state = {
 };
 
 function kes(n) {
-  return "KES " + Number(n).toLocaleString("en-KE");
+  return "KES\u00a0" + Number(n).toLocaleString("en-KE"); // non-breaking space: "KES 4,850" never splits
+}
+
+function loadCachedScore(phone) {
+  try {
+    const s = JSON.parse(localStorage.getItem(SCORE_KEY) || "null");
+    return s && s.phone === phone ? Number(s.score) || 0 : 0;
+  } catch (_e) {
+    return 0;
+  }
 }
 
 function saveBag() {
@@ -81,6 +92,9 @@ function saveBag() {
 
 function updateScoreUI(score) {
   state.score = Number(score) || 0;
+  try {
+    if (state.phone) localStorage.setItem(SCORE_KEY, JSON.stringify({ phone: state.phone, score: state.score }));
+  } catch (_e) {}
   document.querySelectorAll("[data-score]").forEach((el) => {
     el.textContent = state.score;
   });
@@ -133,112 +147,145 @@ async function fetchVerifiedScores(rawPhone, showFeedback = false) {
   }
 }
 
+function applyProducts(rail, products) {
+  SOLD_OUT.length = 0;
+  Object.keys(SOLD_OUT_SIZES).forEach((k) => delete SOLD_OUT_SIZES[k]);
+
+  const activeNames = new Set();
+
+  products.forEach((p) => {
+    const name = String(p.name || "").trim();
+    if (!name) return;
+    activeNames.add(name.toLowerCase());
+
+    const rawColors = String(p.colors || "Standard").split(",").map((c) => c.trim()).filter(Boolean);
+    const cleanColors = new Array();
+
+    rawColors.forEach((c) => {
+      const isColorOut = c.includes("[SOLD OUT]");
+      const cleanName = c.replace("[SOLD OUT]", "").trim();
+      if (cleanName) {
+        cleanColors.push(cleanName);
+        if (isColorOut) {
+          SOLD_OUT.push(`${name} - ${cleanName}`);
+        }
+      }
+    });
+
+    if (!p.in_stock) {
+      SOLD_OUT.push(name);
+    }
+
+    SOLD_OUT_SIZES[name.toLowerCase()] = String(p.sold_out_sizes || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const existingCard = Array.from(rail.querySelectorAll(".card")).find(
+      (c) => (c.dataset.name || "").toLowerCase().trim() === name.toLowerCase()
+    );
+
+    if (existingCard) {
+      existingCard.dataset.price = p.price;
+      const priceEl = existingCard.querySelector(".price");
+      if (priceEl) priceEl.textContent = kes(p.price);
+      SHOE_COLORS[existingCard.dataset.id] = cleanColors;
+    }
+  });
+
+  if (products.length > 0) {
+    Array.from(rail.querySelectorAll(".card")).forEach((card) => {
+      const cardName = (card.dataset.name || "").toLowerCase().trim();
+      if (!activeNames.has(cardName)) {
+        card.remove();
+      }
+    });
+  }
+
+  const newShoes = products.filter((p) => {
+    const name = String(p.name || "").toLowerCase().trim();
+    return name && !Array.from(rail.querySelectorAll(".card")).some(
+      (c) => (c.dataset.name || "").toLowerCase().trim() === name
+    );
+  });
+
+  for (let i = newShoes.length - 1; i >= 0; i--) {
+    const p = newShoes[i];
+    const name = String(p.name || "").trim();
+    const dbId = `db-${p.id}`;
+    const rawColors = String(p.colors || "Standard").split(",").map((c) => c.trim()).filter(Boolean);
+    SHOE_COLORS[dbId] = rawColors.map((c) => c.replace("[SOLD OUT]", "").trim()).filter(Boolean);
+
+    const card = document.createElement("article");
+    card.className = "card";
+    card.dataset.id = dbId;
+    card.dataset.name = name;
+    card.dataset.price = p.price;
+    card.innerHTML = `
+      <div class="plate tone-court"><img src="${esc(p.image_url)}" alt="${esc(name)}" decoding="async" /></div>
+      <div class="card-body">
+        <p class="badge">${esc(p.badge || "New")}</p>
+        <h3>${esc(name)}</h3>
+        <p class="blurb">${esc(p.blurb || "")}</p>
+        <p class="price">${esc(kes(p.price))}</p>
+        <div class="row">
+          <label>Size
+            <select aria-label="Size for ${esc(name)}">
+              <option>36</option><option>37</option><option>38</option><option>39</option>
+              <option selected>40</option><option>41</option><option>42</option><option>43</option>
+              <option>44</option><option>45</option>
+            </select>
+          </label>
+          <button class="add" type="button" data-add>Add</button>
+        </div>
+      </div>`;
+
+    rail.prepend(card);
+  }
+}
+
+function revealRail() {
+  document.documentElement.classList.remove("nvx-boot");
+}
+
 async function loadDynamicProducts() {
   const rail = document.querySelector(".rail");
-  if (!rail) return;
+  if (!rail) {
+    revealRail();
+    return;
+  }
 
+  // 1) Show the last known prices / colors / stock straight away (no waiting for the server)
+  let cachedText = "";
+  try {
+    cachedText = localStorage.getItem(PRODUCTS_KEY) || "";
+    const cached = cachedText ? JSON.parse(cachedText) : null;
+    if (cached && Array.isArray(cached.products) && cached.products.length > 0) {
+      applyProducts(rail, cached.products);
+      setupShoeColorsAndStock();
+      syncBagPrices();
+      requestAnimationFrame(revealRail); // returning visitor: shoes show instantly, already final
+    }
+  } catch (_e) {
+    cachedText = "";
+  }
+
+  // 2) Then quietly refresh from the server and only touch the page if something changed
   try {
     const res = await fetchWithTimeout(`${BACKEND_URL}/api/products`, {}, 8000);
     if (!res.ok) return;
     const data = await res.json();
     const products = Array.isArray(data.products) ? data.products : new Array();
-
-    SOLD_OUT.length = 0;
-    Object.keys(SOLD_OUT_SIZES).forEach((k) => delete SOLD_OUT_SIZES[k]);
-
-    const activeNames = new Set();
-
-    products.forEach((p) => {
-      const name = String(p.name || "").trim();
-      if (!name) return;
-      activeNames.add(name.toLowerCase());
-
-      const rawColors = String(p.colors || "Standard").split(",").map((c) => c.trim()).filter(Boolean);
-      const cleanColors = new Array();
-
-      rawColors.forEach((c) => {
-        const isColorOut = c.includes("[SOLD OUT]");
-        const cleanName = c.replace("[SOLD OUT]", "").trim();
-        if (cleanName) {
-          cleanColors.push(cleanName);
-          if (isColorOut) {
-            SOLD_OUT.push(`${name} - ${cleanName}`);
-          }
-        }
-      });
-
-      if (!p.in_stock) {
-        SOLD_OUT.push(name);
-      }
-
-      SOLD_OUT_SIZES[name.toLowerCase()] = String(p.sold_out_sizes || "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const existingCard = Array.from(rail.querySelectorAll(".card")).find(
-        (c) => (c.dataset.name || "").toLowerCase().trim() === name.toLowerCase()
-      );
-
-      if (existingCard) {
-        existingCard.dataset.price = p.price;
-        const priceEl = existingCard.querySelector(".price");
-        if (priceEl) priceEl.textContent = kes(p.price);
-        SHOE_COLORS[existingCard.dataset.id] = cleanColors;
-      }
-    });
-
+    const freshText = JSON.stringify({ products });
+    if (freshText === cachedText) return;
     if (products.length > 0) {
-      Array.from(rail.querySelectorAll(".card")).forEach((card) => {
-        const cardName = (card.dataset.name || "").toLowerCase().trim();
-        if (!activeNames.has(cardName)) {
-          card.remove();
-        }
-      });
+      try { localStorage.setItem(PRODUCTS_KEY, freshText); } catch (_e) {}
     }
-
-    const newShoes = products.filter((p) => {
-      const name = String(p.name || "").toLowerCase().trim();
-      return name && !Array.from(rail.querySelectorAll(".card")).some(
-        (c) => (c.dataset.name || "").toLowerCase().trim() === name
-      );
-    });
-
-    for (let i = newShoes.length - 1; i >= 0; i--) {
-      const p = newShoes[i];
-      const name = String(p.name || "").trim();
-      const dbId = `db-${p.id}`;
-      const rawColors = String(p.colors || "Standard").split(",").map((c) => c.trim()).filter(Boolean);
-      SHOE_COLORS[dbId] = rawColors.map((c) => c.replace("[SOLD OUT]", "").trim()).filter(Boolean);
-
-      const card = document.createElement("article");
-      card.className = "card";
-      card.dataset.id = dbId;
-      card.dataset.name = name;
-      card.dataset.price = p.price;
-      card.innerHTML = `
-        <div class="plate tone-court"><img src="${esc(p.image_url)}" alt="${esc(name)}" /></div>
-        <div class="card-body">
-          <p class="badge">${esc(p.badge || "New")}</p>
-          <h3>${esc(name)}</h3>
-          <p class="blurb">${esc(p.blurb || "")}</p>
-          <p class="price">${esc(kes(p.price))}</p>
-          <div class="row">
-            <label>Size
-              <select aria-label="Size for ${esc(name)}">
-                <option>36</option><option>37</option><option>38</option><option>39</option>
-                <option selected>40</option><option>41</option><option>42</option><option>43</option>
-                <option>44</option><option>45</option>
-              </select>
-            </label>
-            <button class="add" type="button" data-add>Add</button>
-          </div>
-        </div>`;
-
-      rail.prepend(card);
-    }
+    applyProducts(rail, products);
   } catch (_err) {
     // Fallback to hardcoded cards with default colors
+  } finally {
+    requestAnimationFrame(revealRail); // first-ever visit: shown once the server answered (or failed)
   }
 }
 
@@ -251,9 +298,11 @@ function setupShoeColorsAndStock() {
     const addBtn = card.querySelector("[data-add]");
     if (!colors || !row || !addBtn) return;
 
+    const prevColor = row.querySelector(".color-select")?.value || "";
     row.querySelector(".color-label")?.remove();
 
     const sizeSelect = row.querySelector("select:not(.color-select)");
+    const prevSize = sizeSelect ? String(sizeSelect.value).replace(" (Out of Stock)", "").trim() : "";
     const outSizesForShoe = SOLD_OUT_SIZES[name.toLowerCase()] || new Array();
 
     const colorLabel = document.createElement("label");
@@ -279,12 +328,17 @@ function setupShoeColorsAndStock() {
         opt.disabled = szOut;
         opt.textContent = szOut ? `${rawSz} (Out of Stock)` : rawSz;
       });
+      const keepSize = Array.from(sizeSelect.options).find((opt) => opt.value === prevSize && !opt.disabled);
       const firstAvailSize = Array.from(sizeSelect.options).find((opt) => !opt.disabled);
-      if (firstAvailSize) sizeSelect.value = firstAvailSize.value;
+      if (keepSize) sizeSelect.value = keepSize.value;
+      else if (firstAvailSize) sizeSelect.value = firstAvailSize.value;
     }
 
+    const keepColor = Array.from(colorSelect.options).find((opt) => opt.value === prevColor && !opt.disabled);
     const firstAvailableColor = Array.from(colorSelect.options).find((opt) => !opt.disabled);
-    if (firstAvailableColor) {
+    if (keepColor) {
+      colorSelect.value = keepColor.value;
+    } else if (firstAvailableColor) {
       colorSelect.value = firstAvailableColor.value;
     } else {
       colorSelect.value = "";
@@ -346,7 +400,7 @@ function renderBag() {
   if (!linesEl) return;
 
   if (state.items.length === 0) {
-    linesEl.innerHTML = `<p class="muted">Your bag is empty.</p>`;
+    linesEl.innerHTML = `<p class="muted bag-empty">Your bag is empty.</p>`;
     return;
   }
 
@@ -382,13 +436,13 @@ function renderBag() {
       .map(
         (item, idx) => `
       <div class="line">
-        <div>
+        <div class="line-info">
           <strong>${esc(item.name)}</strong>
           <p class="muted">${item.color ? esc(item.color) + " · " : ""}Size ${esc(item.size)} · ${esc(kes(item.price))}</p>
         </div>
         <div class="line-actions">
           <button class="qty" type="button" data-qty-idx="${idx}" data-qty-delta="-1">-</button>
-          <span>${Number(item.qty)}</span>
+          <span class="qty-num">${Number(item.qty)}</span>
           <button class="qty" type="button" data-qty-idx="${idx}" data-qty-delta="1" ${Number(item.qty) >= MAX_QTY ? "disabled" : ""}>+</button>
         </div>
       </div>`
@@ -396,7 +450,7 @@ function renderBag() {
       .join("") +
     scoreSection +
     discountLine +
-    `<p class="price" style="margin-top: 0.75rem;">Total to Pay: ${kes(finalTotal)}</p>`;
+    `<p class="price bag-total"><span>Total to Pay</span><span>${kes(finalTotal)}</span></p>`;
 
   linesEl.querySelectorAll("[data-qty-idx]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -456,6 +510,7 @@ document.addEventListener("click", (e) => {
 function openBag() {
   document.querySelector("#backdrop")?.removeAttribute("hidden");
   document.querySelector("#drawer")?.removeAttribute("hidden");
+  document.documentElement.classList.add("bag-open");
   if (state.phone) {
     fetchVerifiedScores(state.phone);
   }
@@ -464,7 +519,12 @@ function openBag() {
 function closeBag() {
   document.querySelector("#backdrop")?.setAttribute("hidden", "");
   document.querySelector("#drawer")?.setAttribute("hidden", "");
+  document.documentElement.classList.remove("bag-open");
 }
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeBag();
+});
 
 document.querySelectorAll("[data-open-bag]").forEach((b) => b.addEventListener("click", openBag));
 document.querySelectorAll("[data-close-bag]").forEach((b) => b.addEventListener("click", closeBag));
@@ -812,6 +872,7 @@ renderBag();
 if (state.phone) {
   const phoneInput = document.querySelector("#phone");
   if (phoneInput) phoneInput.value = state.phone;
+  updateScoreUI(loadCachedScore(state.phone)); // instant, then refreshed below
   fetchVerifiedScores(state.phone);
 }
 
@@ -856,4 +917,37 @@ loadDynamicProducts().then(() => {
 
   setPayNote(loadLastOrder());
   renderOrderStatus();
+})();
+
+// ===================== Faster page changes =====================
+// While the customer reads this page, quietly fetch the other pages; also on the first touch of a link.
+(function warmPages() {
+  try {
+    const conn = navigator.connection;
+    if (conn && conn.saveData) return;
+    const done = new Set();
+    const warm = (href) => {
+      if (!href || done.has(href)) return;
+      done.add(href);
+      const l = document.createElement("link");
+      l.rel = "prefetch";
+      l.href = href;
+      document.head.appendChild(l);
+    };
+    const local = (a) =>
+      a && a.getAttribute("href") && !a.target && /^[\w-]+\.html([?#].*)?$/.test(a.getAttribute("href")) &&
+      !a.hasAttribute("aria-current") && !a.getAttribute("href").startsWith("manage");
+    const onTouch = (e) => {
+      const a = e.target.closest ? e.target.closest("a[href]") : null;
+      if (local(a)) warm(a.getAttribute("href").split("#")[0]);
+    };
+    document.addEventListener("touchstart", onTouch, { passive: true });
+    document.addEventListener("mouseover", onTouch, { passive: true });
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    idle(() => {
+      document.querySelectorAll(".nav a[href]").forEach((a) => {
+        if (local(a)) warm(a.getAttribute("href"));
+      });
+    });
+  } catch (_e) {}
 })();

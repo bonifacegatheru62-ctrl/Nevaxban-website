@@ -4,10 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f4f7fb" />
   <title>Manage Shoes · Nevaxban Admin</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --paper: #f4f7fb;
@@ -18,11 +19,12 @@
       --sapphire: #0f4c92;
       --danger: #dc2626;
       --success: #16a34a;
-      --sans: "Outfit", sans-serif;
-      --display: "Fraunces", serif;
+      --sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
+      --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
     }
 
     * { box-sizing: border-box; }
+    html { color-scheme: light; -webkit-text-size-adjust: 100%; }
 
     html, body {
       width: 100%;
@@ -37,6 +39,9 @@
       color: var(--ink);
       line-height: 1.5;
     }
+
+    a, button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--sapphire); outline-offset: 2px; }
 
     .header {
       background: var(--surface);
@@ -63,7 +68,7 @@
     .brand {
       font-family: var(--display);
       font-size: 1.2rem;
-      font-weight: 600;
+      font-weight: 560;
       color: var(--sapphire);
       text-decoration: none;
       white-space: nowrap;
@@ -96,6 +101,15 @@
       max-width: 100%;
     }
 
+    .eyebrow {
+      margin: 0;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sapphire);
+      font-weight: 700;
+    }
+
     h1, h2 { font-family: var(--display); margin: 0 0 0.75rem; font-weight: 560; }
     h1 { font-size: clamp(1.45rem, 5vw, 1.75rem); }
     h2 { font-size: clamp(1.15rem, 4.2vw, 1.3rem); }
@@ -107,6 +121,7 @@
       gap: 0.5rem;
       flex-wrap: wrap;
     }
+    .section-head h2 { margin: 0; }
 
     .grid-2 {
       display: grid;
@@ -114,7 +129,7 @@
       gap: 0.65rem;
     }
 
-    label {
+    label, .field-label {
       display: flex;
       flex-direction: column;
       gap: 0.25rem;
@@ -123,6 +138,8 @@
       color: var(--muted);
       min-width: 0;
     }
+
+    .field { display: grid; gap: 0.25rem; min-width: 0; }
 
     input {
       width: 100%;
@@ -133,16 +150,36 @@
       border: 1px solid var(--line);
       border-radius: 0.7rem;
       font: inherit;
-      font-size: 0.95rem;
+      font-size: 1rem; /* 16px: stops iPhones zooming in when a field is tapped */
       color: var(--ink);
       background: var(--paper);
     }
+
+    input:focus { border-color: var(--sapphire); background: #fff; }
 
     input[type="file"] {
       padding: 0.45rem;
       background: var(--surface);
       font-size: 0.85rem;
     }
+
+    /* Password box with Show / Hide */
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 4.6rem; }
+    .pass-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.3rem;
+      transform: translateY(-50%);
+      min-height: 2.25rem;
+      padding: 0 0.8rem;
+      border: 0;
+      border-radius: 999px;
+      background: #e7eef6;
+      color: var(--sapphire);
+      font-size: 0.8rem;
+    }
+    .pass-toggle[aria-pressed="true"] { background: var(--sapphire); color: #fff; }
 
     button {
       font: inherit;
@@ -153,9 +190,13 @@
       padding: 0 1rem;
     }
 
+    button:disabled { cursor: not-allowed; opacity: 0.5; }
+
     .btn-primary { background: var(--sapphire); color: #fff; border: 0; }
+    .btn-primary:hover:not(:disabled) { background: var(--ink); }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
     .btn-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-small { min-height: 2.35rem; padding: 0 0.9rem; font-size: 0.85rem; }
 
     .status {
       font-size: 0.86rem;
@@ -165,6 +206,30 @@
       color: var(--sapphire);
       word-break: break-word;
     }
+    .status.err, .err { color: #b91c1c; }
+    .status.ok { color: var(--success); }
+
+    .note { margin: 0; font-size: 0.85rem; }
+    .muted { color: var(--muted); }
+
+    .count-badge {
+      display: inline-block;
+      min-width: 1.5rem;
+      margin-left: 0.4rem;
+      padding: 0.05rem 0.5rem;
+      border-radius: 999px;
+      background: var(--sapphire);
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .count-badge[hidden] { display: none; }
+
+    /* Shoes */
+    .list { display: grid; gap: 0.85rem; margin-top: 0.85rem; }
 
     .shoe-card {
       border: 1px solid var(--line);
@@ -176,13 +241,9 @@
       min-width: 0;
       max-width: 100%;
     }
+    .shoe-card.busy { opacity: 0.6; pointer-events: none; }
 
-    .shoe-top {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-      min-width: 0;
-    }
+    .shoe-top { display: flex; gap: 0.75rem; align-items: center; min-width: 0; }
 
     .shoe-top img {
       width: 60px;
@@ -191,8 +252,11 @@
       object-fit: cover;
       border-radius: 0.65rem;
       border: 1px solid var(--line);
-      background: #fff;
+      background: #e7eef6;
     }
+
+    .shoe-name { font-size: 1.05rem; overflow-wrap: anywhere; }
+    .shoe-sub { font-size: 0.8rem; }
 
     .shoe-controls {
       display: grid;
@@ -201,11 +265,8 @@
       align-items: center;
     }
 
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-    }
+    .tiny-label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
 
     .chip {
       min-height: 2.25rem;
@@ -224,9 +285,20 @@
       text-decoration: line-through;
     }
 
-    .muted { color: var(--muted); }
+    .skeleton {
+      height: 7.5rem;
+      border-radius: 0.95rem;
+      background: linear-gradient(90deg, #eef3f9 25%, #f8fafc 50%, #eef3f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
 
-    /* Bag-Style Order Cards */
+    /* Photo preview */
+    .photo-preview { display: none; width: 100%; max-height: 12rem; object-fit: contain; border-radius: 0.7rem; border: 1px solid var(--line); background: #e7eef6; }
+    .photo-preview.show { display: block; }
+
+    /* Orders */
     .bag-order-card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -237,6 +309,7 @@
       min-width: 0;
       max-width: 100%;
     }
+    .bag-order-card.fresh { border-color: var(--sapphire); box-shadow: 0 0 0 3px rgba(15, 76, 146, 0.12); }
 
     .bag-order-head {
       display: flex;
@@ -247,6 +320,7 @@
       border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
     }
+    .bag-order-ref { font-family: var(--display); font-size: 1.05rem; color: var(--sapphire); overflow-wrap: anywhere; }
 
     .bag-line {
       display: flex;
@@ -256,32 +330,14 @@
       padding: 0.5rem 0;
       border-bottom: 1px solid var(--line);
     }
+    .bag-line > div { min-width: 0; }
+    .bag-line strong { display: block; font-size: 0.95rem; color: var(--ink); overflow-wrap: anywhere; }
+    .bag-line p { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
+    .bag-qty { font-weight: 700; font-size: 0.9rem; color: var(--ink); flex-shrink: 0; }
 
-    .bag-line strong {
-      display: block;
-      font-size: 0.95rem;
-      color: var(--ink);
-    }
-
-    .bag-line p {
-      margin: 0.15rem 0 0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .bag-meta {
-      display: grid;
-      gap: 0.35rem;
-      font-size: 0.86rem;
-      word-break: break-word;
-    }
-
-    .bag-total {
-      margin: 0.15rem 0 0;
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--ink);
-    }
+    .bag-meta { display: grid; gap: 0.35rem; font-size: 0.86rem; word-break: break-word; }
+    .bag-meta a { color: var(--sapphire); font-weight: 600; text-decoration: underline; }
+    .bag-total { margin: 0.15rem 0 0; font-weight: 700; font-size: 0.98rem; color: var(--ink); }
 
     .bag-deliver-btn {
       width: 100%;
@@ -293,8 +349,7 @@
       font-weight: 600;
       font-size: 0.94rem;
     }
-
-    .bag-deliver-btn:hover { background: var(--ink); }
+    .bag-deliver-btn:hover:not(:disabled) { background: var(--ink); }
 
     .review-alert {
       padding: 0.75rem 0.9rem;
@@ -306,30 +361,40 @@
       font-weight: 600;
     }
 
-    /* Mobile Screen Polish */
+    /* Toast messages (replace the old pop-up boxes) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(1rem + env(safe-area-inset-bottom));
+      z-index: 50;
+      max-width: min(26rem, calc(100% - 1.5rem));
+      padding: 0.75rem 1.1rem;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(12, 35, 64, 0.3);
+      opacity: 0;
+      transform: translate(-50%, 1rem);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { background: #b91c1c; }
+    .toast.success { background: #15803d; }
+
     @media (max-width: 600px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
+      .grid-2 { grid-template-columns: 1fr; }
+      .shoe-controls { grid-template-columns: 1fr 1fr; }
+      .shoe-controls .price-input { grid-column: 1 / -1; }
+      .shoe-controls button { width: 100%; padding: 0 0.65rem; font-size: 0.86rem; }
+      #publish-btn, #seed-btn { width: 100%; }
+    }
 
-      .shoe-controls {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .shoe-controls .price-input {
-        grid-column: 1 / -1;
-      }
-
-      .shoe-controls button {
-        width: 100%;
-        padding: 0 0.65rem;
-        font-size: 0.86rem;
-      }
-
-      #publish-btn,
-      #seed-btn {
-        width: 100%;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
@@ -343,26 +408,30 @@
 
   <main class="wrap">
     <section class="panel">
-      <p style="margin:0;font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--sapphire);font-weight:700;">No-Code Store Manager</p>
+      <p class="eyebrow">No-Code Store Manager</p>
       <h1>Add or Edit Shoes</h1>
-      <div class="grid-2">
-        <label>Admin Password
-          <input type="password" id="admin-pass" placeholder="Enter your ADMIN_PASSWORD" autocomplete="current-password" />
-        </label>
+      <form id="unlock-form" class="grid-2" novalidate>
+        <div class="field">
+          <label class="field-label" for="admin-pass">Admin Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="admin-pass" placeholder="Enter your ADMIN_PASSWORD" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" />
+            <button type="button" class="pass-toggle" id="pass-toggle" aria-pressed="false" aria-controls="admin-pass" aria-label="Show password">Show</button>
+          </div>
+        </div>
         <div style="display:flex;align-items:end;">
           <button type="button" class="btn-outline" id="seed-btn" style="width:100%;">Load Original 10 Shoes (1-Click)</button>
         </div>
-      </div>
-      <p class="status" id="global-status"></p>
+      </form>
+      <p class="status" id="global-status" role="status"></p>
     </section>
 
     <section class="panel">
       <div class="section-head">
-        <h2 style="margin:0;">Delivery Bag · Active Orders</h2>
-        <button type="button" class="btn-outline" id="load-orders-btn" style="min-height:2.35rem;padding:0 0.9rem;font-size:0.85rem;">Refresh Orders</button>
+        <h2>Delivery Bag · Active Orders <span class="count-badge" id="orders-count" hidden>0</span></h2>
+        <button type="button" class="btn-outline btn-small" id="load-orders-btn">Refresh Orders</button>
       </div>
-      <div id="orders-list" style="display:grid;gap:0.85rem;margin-top:0.85rem;">
-        <p class="muted" style="font-size:0.85rem;">Enter your admin password above and tap <strong>Refresh Orders</strong>.</p>
+      <div id="orders-list" class="list">
+        <p class="muted note">Enter your admin password above and tap <strong>Refresh Orders</strong> (or press Enter). New orders then appear on their own.</p>
       </div>
     </section>
 
@@ -374,7 +443,7 @@
             <input id="new-name" placeholder="e.g., Jordan 4 Retro" required />
           </label>
           <label>Price (KES)
-            <input id="new-price" type="number" min="1" placeholder="e.g., 6200" required />
+            <input id="new-price" type="number" inputmode="numeric" min="1" placeholder="e.g., 6200" required />
           </label>
         </div>
         <div class="grid-2">
@@ -388,24 +457,27 @@
         <label>Short Description
           <input id="new-blurb" placeholder="Clean Nairobi street rotation pair." />
         </label>
-        <label>Upload Shoe Photo (JPEG, PNG, WebP · Max 15 MB)
+        <label>Upload Shoe Photo (JPEG, PNG, WebP · automatically shrunk so the shop loads fast)
           <input id="new-photo" type="file" accept="image/jpeg,image/png,image/webp" required />
         </label>
+        <img id="photo-preview" class="photo-preview" alt="Selected shoe photo preview" />
         <button type="submit" class="btn-primary" id="publish-btn">Publish Shoe Live</button>
-        <p class="status" id="add-status"></p>
+        <p class="status" id="add-status" role="status"></p>
       </form>
     </section>
 
     <section class="panel">
       <div class="section-head">
-        <h2 style="margin:0;">2. Edit Live Shoes, Prices &amp; Sizes</h2>
-        <button type="button" class="btn-outline" id="refresh-btn" style="min-height:2.35rem;padding:0 0.9rem;font-size:0.85rem;">Refresh</button>
+        <h2>2. Edit Live Shoes, Prices &amp; Sizes</h2>
+        <button type="button" class="btn-outline btn-small" id="refresh-btn">Refresh</button>
       </div>
-      <div id="products-list" style="display:grid;gap:0.85rem;margin-top:0.85rem;">
-        <p class="muted" style="font-size:0.86rem;">Loading shoes...</p>
+      <div id="products-list" class="list">
+        <div class="skeleton"></div>
       </div>
     </section>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const BACKEND_URL = "https://" + "nevaxban." + "onrender.com";
@@ -424,370 +496,571 @@
       { name: "Jordan 11", price: 6500, badge: "Classic", blurb: "Patent leather mudguard and full-length cushioning for standout street style.", image_url: "images/jordan11.jpg", colors: "Concord (White/Black), Bred (Black/Red), Cool Grey, Jubilee" }
     ];
 
+    const $ = function (id) { return document.getElementById(id); };
+    const BASE_TITLE = "Manage Shoes · Nevaxban Admin";
+
     function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function getPassword() {
-      return document.getElementById("admin-pass").value.trim();
+      return $("admin-pass").value.trim();
     }
 
     function kes(n) {
-      return "KES " + Number(n).toLocaleString("en-KE");
+      return "KES\u00a0" + Number(n).toLocaleString("en-KE");
     }
 
-    // ORDERS QUEUE & MARK DELIVERED
-    async function markOrderDelivered(orderRef, cardEl) {
+    // ---------- small messages ----------
+    let toastTimer = null;
+    function toast(message, kind) {
+      const t = $("toast");
+      t.textContent = message;
+      t.className = "toast show " + (kind || "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.className = "toast " + (kind || ""); }, kind === "error" ? 4500 : 2600);
+    }
+
+    function needPassword() {
+      toast("Enter your admin password at the top first.", "error");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      $("admin-pass").focus({ preventScroll: true });
+    }
+
+    // ---------- show / hide password ----------
+    function setPasswordVisible(show) {
+      const input = $("admin-pass");
+      const btn = $("pass-toggle");
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    }
+
+    $("pass-toggle").addEventListener("click", function () {
+      setPasswordVisible($("admin-pass").type === "password");
+      $("admin-pass").focus({ preventScroll: true });
+    });
+
+    // ---------- one safe way to talk to the server ----------
+    async function adminFetch(path, options, timeoutMs) {
       const pw = getPassword();
       if (!pw) {
-        alert("Enter your Admin Password at the top first.");
-        return;
+        needPassword();
+        return { ok: false, status: 0, data: {}, error: "Enter your admin password first.", noPassword: true };
       }
+      const opts = options || {};
+      const headers = Object.assign({}, opts.headers || {}, { "x-admin-password": pw });
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, timeoutMs || 30000);
       try {
-        const res = await fetch(BACKEND_URL + "/api/admin/orders/" + encodeURIComponent(orderRef) + "/deliver", {
-          method: "PATCH",
-          headers: { "x-admin-password": pw }
-        });
-        const data = await res.json();
+        const res = await fetch(BACKEND_URL + path, Object.assign({}, opts, { headers: headers, signal: controller.signal }));
+        const data = await res.json().catch(function () { return {}; });
         if (!res.ok) {
-          alert(data.error || "Could not mark order as delivered.");
-          return;
+          const wrong = res.status === 401 || res.status === 403;
+          return {
+            ok: false, status: res.status, data: data, wrongPassword: wrong,
+            error: data.error || (wrong ? "Wrong admin password." : "Something went wrong (" + res.status + ").")
+          };
         }
-        if (cardEl) {
-          cardEl.remove();
-          const list = document.getElementById("orders-list");
-          if (list && list.children.length === 0) {
-            list.innerHTML = '<p class="muted" style="font-size:0.85rem;">All orders delivered! 🎉</p>';
-          }
-        }
-      } catch (_e) {
-        alert("Could not mark delivered—check connection and try again.");
+        return { ok: true, status: res.status, data: data };
+      } catch (e) {
+        return {
+          ok: false, status: 0, data: {},
+          error: e && e.name === "AbortError"
+            ? "The server is slow to respond. Try again in a moment."
+            : "No connection, or the server is waking up. Try again in a few seconds."
+        };
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    async function loadOrders() {
-      const pw = getPassword();
-      const list = document.getElementById("orders-list");
-      if (!pw) {
-        list.innerHTML = '<p class="muted" style="font-size:0.85rem;">Enter your admin password above first.</p>';
+    // ============================ ORDERS ============================
+    let ordersSig = "";
+    let ordersLoadedOnce = false;
+    let knownRefs = new Set();
+    let ordersAuto = null;
+
+    function setOrdersCount(n) {
+      const badge = $("orders-count");
+      badge.textContent = n;
+      badge.hidden = !n;
+      document.title = (n ? "(" + n + ") " : "") + BASE_TITLE;
+    }
+
+    function ordersEmptyMessage() {
+      $("orders-list").innerHTML = '<p class="muted note">No active paid orders right now.</p>';
+    }
+
+    async function markOrderDelivered(orderRef, cardEl, btn) {
+      if (!getPassword()) return needPassword();
+      if (!confirm("Mark this order as delivered?")) return;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      const r = await adminFetch("/api/admin/orders/" + encodeURIComponent(orderRef) + "/deliver", { method: "PATCH" });
+      if (!r.ok) {
+        btn.disabled = false;
+        btn.textContent = "Mark Delivered ✓";
+        toast(r.error, "error");
         return;
       }
-      list.innerHTML = '<p class="muted" style="font-size:0.85rem;">Loading confirmed orders...</p>';
-      try {
-        const res = await fetch(BACKEND_URL + "/api/admin/orders", {
-          headers: { "x-admin-password": pw }
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          list.innerHTML = '<p style="color:#b91c1c;font-size:0.85rem;">' + esc(data.error || "Could not load orders.") + '</p>';
-          return;
+      cardEl.remove();
+      knownRefs.delete(orderRef);
+      ordersSig = "";
+      const left = $("orders-list").querySelectorAll(".bag-order-card").length;
+      setOrdersCount(left);
+      if (left === 0) $("orders-list").innerHTML = '<p class="muted note">All orders delivered! 🎉</p>';
+      toast("Order marked as delivered.", "success");
+    }
+
+    function buildOrderCard(o, isFresh) {
+      const itemsLines = (o.items || []).map(function (i) {
+        return '<div class="bag-line">' +
+          '<div>' +
+            '<strong>' + esc(i.name) + '</strong>' +
+            '<p>' + (i.color ? esc(i.color) + ' · ' : '') + 'Size ' + esc(i.size) + ' · ' + esc(kes(i.price)) + '</p>' +
+          '</div>' +
+          '<span class="bag-qty">×' + Number(i.qty) + '</span>' +
+        '</div>';
+      }).join("");
+
+      const when = o.created_at
+        ? new Date(o.created_at).toLocaleString("en-KE", { dateStyle: "short", timeStyle: "short" })
+        : "";
+
+      const isCompleted = o.status === "COMPLETED";
+      const actionBlock = isCompleted
+        ? '<button type="button" class="bag-deliver-btn">Mark Delivered ✓</button>'
+        : '<div class="review-alert">Amount mismatch. Check the M-Pesa SMS before doing anything.</div>';
+
+      const card = document.createElement("div");
+      card.className = "bag-order-card" + (isFresh ? " fresh" : "");
+      card.innerHTML =
+        '<div class="bag-order-head">' +
+          '<strong class="bag-order-ref">' + esc(o.mpesa_receipt || "M-PESA ORDER") + '</strong>' +
+          '<span class="muted" style="font-size:0.78rem;">' + esc(when) + '</span>' +
+        '</div>' +
+        '<div>' + itemsLines + '</div>' +
+        '<div class="bag-meta">' +
+          '<div><span class="muted">Delivery location:</span> <strong>' + esc(o.delivery_location) + '</strong></div>' +
+          '<div><span class="muted">M-Pesa number:</span> <strong>' + esc(o.phone_number) + '</strong> · <a href="receipt.html?ref=' + encodeURIComponent(o.order_ref) + '" target="_blank" rel="noopener">Receipt</a></div>' +
+          '<p class="bag-total">Total Paid: ' + esc(kes(o.amount_expected)) + '</p>' +
+        '</div>' +
+        actionBlock;
+
+      if (isCompleted) {
+        const btn = card.querySelector(".bag-deliver-btn");
+        btn.addEventListener("click", function () { markOrderDelivered(o.order_ref, card, btn); });
+      }
+      return card;
+    }
+
+    async function loadOrders(silent) {
+      const list = $("orders-list");
+      if (!getPassword()) {
+        if (!silent) {
+          list.innerHTML = '<p class="muted note">Enter your admin password above first.</p>';
+          needPassword();
         }
-        const orders = data.orders || new Array();
-        if (orders.length === 0) {
-          list.innerHTML = '<p class="muted" style="font-size:0.85rem;">No active paid orders right now.</p>';
-          return;
-        }
+        return;
+      }
+      if (!silent) list.innerHTML = '<div class="skeleton"></div>';
+
+      const r = await adminFetch("/api/admin/orders");
+      if (!r.ok) {
+        if (r.wrongPassword) { clearInterval(ordersAuto); ordersAuto = null; }
+        if (!silent) list.innerHTML = '<p class="err note">' + esc(r.error) + '</p>';
+        return;
+      }
+
+      const orders = r.data.orders || [];
+      const sig = orders.map(function (o) { return o.order_ref + ":" + o.status; }).join("|");
+      if (silent && sig === ordersSig) return; // nothing new: leave the screen alone
+
+      const newRefs = orders.filter(function (o) { return !knownRefs.has(o.order_ref); });
+      const announce = silent && ordersLoadedOnce && newRefs.length > 0;
+      ordersLoadedOnce = true;
+      ordersSig = sig;
+      knownRefs = new Set(orders.map(function (o) { return o.order_ref; }));
+      setOrdersCount(orders.length);
+
+      if (orders.length === 0) { ordersEmptyMessage(); }
+      else {
         list.innerHTML = "";
-        orders.forEach(function(o) {
-          const itemsLines = (o.items || new Array()).map(function(i) {
-            return '<div class="bag-line">' +
-              '<div>' +
-                '<strong>' + esc(i.name) + '</strong>' +
-                '<p>' + (i.color ? esc(i.color) + ' · ' : '') + 'Size ' + esc(i.size) + ' · ' + esc(kes(i.price)) + '</p>' +
-              '</div>' +
-              '<span style="font-weight:700;font-size:0.9rem;color:var(--ink);">×' + Number(i.qty) + '</span>' +
-            '</div>';
-          }).join("");
+        const freshSet = new Set(announce ? newRefs.map(function (o) { return o.order_ref; }) : []);
+        orders.forEach(function (o) { list.appendChild(buildOrderCard(o, freshSet.has(o.order_ref))); });
+      }
 
-          const when = o.created_at
-            ? new Date(o.created_at).toLocaleString("en-KE", { dateStyle: "short", timeStyle: "short" })
-            : "";
+      if (announce) {
+        toast(newRefs.length === 1 ? "New order received!" : newRefs.length + " new orders received!", "success");
+        if (navigator.vibrate) { try { navigator.vibrate([150, 80, 150]); } catch (_e) {} }
+      }
 
-          const isCompleted = o.status === "COMPLETED";
-          const actionBlock = isCompleted
-            ? '<button type="button" class="bag-deliver-btn">Mark Delivered ✓</button>'
-            : '<div class="review-alert">Amount mismatch. Check the M-Pesa SMS before doing anything.</div>';
-
-          const card = document.createElement("div");
-          card.className = "bag-order-card";
-          card.innerHTML =
-            '<div class="bag-order-head">' +
-              '<strong style="font-family:var(--display);font-size:1.05rem;color:var(--sapphire);">' + esc(o.mpesa_receipt || "M-PESA ORDER") + '</strong>' +
-              '<span class="muted" style="font-size:0.78rem;">' + esc(when) + '</span>' +
-            '</div>' +
-            '<div>' + itemsLines + '</div>' +
-            '<div class="bag-meta">' +
-              '<div><span class="muted">Delivery location:</span> <strong>' + esc(o.delivery_location) + '</strong></div>' +
-              '<div><span class="muted">M-Pesa number:</span> <strong>' + esc(o.phone_number) + '</strong> · <a href="receipt.html?ref=' + encodeURIComponent(o.order_ref) + '" target="_blank" style="color:var(--sapphire);font-weight:600;text-decoration:underline;">Receipt</a></div>' +
-              '<p class="bag-total">Total Paid: ' + esc(kes(o.amount_expected)) + '</p>' +
-            '</div>' +
-            actionBlock;
-
-          if (isCompleted) {
-            const btn = card.querySelector(".bag-deliver-btn");
-            if (btn) {
-              btn.addEventListener("click", function() {
-                markOrderDelivered(o.order_ref, card);
-              });
-            }
-          }
-
-          list.appendChild(card);
-        });
-      } catch (_e) {
-        list.innerHTML = '<p style="color:#b91c1c;font-size:0.85rem;">Server waking up—try again in a few seconds.</p>';
+      // Keep checking quietly while this page is open
+      if (!ordersAuto) {
+        ordersAuto = setInterval(function () {
+          if (!document.hidden && getPassword()) loadOrders(true);
+        }, 45000);
       }
     }
 
-    document.getElementById("load-orders-btn").addEventListener("click", loadOrders);
+    $("load-orders-btn").addEventListener("click", function () { ordersSig = ""; loadOrders(false); });
 
-    // PRODUCTS MANAGER
+    // Press Enter in the password box = load orders
+    $("unlock-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      ordersSig = "";
+      loadOrders(false);
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        setPasswordVisible(false); // never leave the password showing when you switch apps
+      } else if (ordersAuto && getPassword()) {
+        loadOrders(true);
+      }
+    });
+
+    // ============================ PRODUCTS ============================
+    function productHeaders() {
+      return { "Content-Type": "application/json" };
+    }
+
+    function buildShoeCard(p, box) {
+      const card = document.createElement("div");
+      card.className = "shoe-card";
+
+      const colorArr = String(p.colors || "").split(",").map(function (c) { return c.trim(); }).filter(Boolean);
+      let outSizes = String(p.sold_out_sizes || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+
+      const colorChips = colorArr.map(function (rawC, idx) {
+        const isOut = rawC.includes("[SOLD OUT]");
+        const label = rawC.replace("[SOLD OUT]", "").trim();
+        return '<button type="button" class="chip' + (isOut ? " out" : "") + '" data-cidx="' + idx + '">' + esc(label) + '</button>';
+      }).join("");
+
+      const sizeChips = ALL_SIZES.map(function (sz) {
+        const isOut = outSizes.includes(sz);
+        return '<button type="button" class="chip' + (isOut ? " out" : "") + '" data-sz="' + sz + '">' + sz + '</button>';
+      }).join("");
+
+      card.innerHTML =
+        '<div class="shoe-top">' +
+          '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" width="60" height="60" loading="lazy" decoding="async" />' +
+          '<div style="flex:1;min-width:0;">' +
+            '<strong class="shoe-name">' + esc(p.name) + '</strong>' +
+            '<div class="muted shoe-sub">' + esc(p.badge || "House") + ' · ' + (p.in_stock ? "In Stock" : "Sold Out") + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="shoe-controls">' +
+          '<input type="number" inputmode="numeric" min="1" class="price-input" aria-label="Price for ' + esc(p.name) + '" value="' + Number(p.price) + '" />' +
+          '<button type="button" class="btn-primary save-price-btn">Save Price</button>' +
+          '<button type="button" class="btn-danger del-btn">Delete</button>' +
+        '</div>' +
+        '<div><span class="tiny-label">Tap Color to Toggle In/Out of Stock:</span><div class="chip-row">' + colorChips + '</div></div>' +
+        '<div><span class="tiny-label">Tap Size to Toggle Out of Stock:</span><div class="chip-row">' + sizeChips + '</div></div>';
+
+      async function patch(body) {
+        return adminFetch("/api/admin/products/" + p.id, {
+          method: "PATCH",
+          headers: productHeaders(),
+          body: JSON.stringify(body)
+        });
+      }
+
+      card.querySelector(".save-price-btn").addEventListener("click", async function () {
+        if (!getPassword()) return needPassword();
+        const input = card.querySelector(".price-input");
+        const newPrice = Math.round(Number(input.value));
+        if (!newPrice || newPrice < 1) {
+          toast("Enter a price above 0.", "error");
+          return;
+        }
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+        const r = await patch({ price: newPrice });
+        btn.disabled = false;
+        btn.textContent = "Save Price";
+        if (!r.ok) return toast(r.error, "error");
+        input.value = newPrice;
+        toast(r.data.message || (p.name + " is now " + kes(newPrice)), "success");
+      });
+
+      card.querySelectorAll("[data-cidx]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (!getPassword()) return needPassword();
+          if (card.classList.contains("busy")) return;
+          const idx = Number(btn.dataset.cidx);
+          const before = colorArr[idx];
+          const nowOut = !before.includes("[SOLD OUT]");
+          colorArr[idx] = nowOut ? before + " [SOLD OUT]" : before.replace("[SOLD OUT]", "").trim();
+          btn.classList.toggle("out", nowOut);
+          card.classList.add("busy");
+          const r = await patch({ colors: colorArr.join(", ") });
+          card.classList.remove("busy");
+          if (!r.ok) {
+            colorArr[idx] = before;
+            btn.classList.toggle("out", !nowOut);
+            return toast(r.error, "error");
+          }
+          toast(btn.textContent + (nowOut ? " marked sold out." : " back in stock."), "success");
+        });
+      });
+
+      card.querySelectorAll("[data-sz]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (!getPassword()) return needPassword();
+          if (card.classList.contains("busy")) return;
+          const sz = btn.dataset.sz;
+          const before = outSizes.slice();
+          const nowOut = !outSizes.includes(sz);
+          outSizes = nowOut ? outSizes.concat(sz) : outSizes.filter(function (s) { return s !== sz; });
+          btn.classList.toggle("out", nowOut);
+          card.classList.add("busy");
+          const r = await patch({ sold_out_sizes: outSizes.join(",") });
+          card.classList.remove("busy");
+          if (!r.ok) {
+            outSizes = before;
+            btn.classList.toggle("out", !nowOut);
+            return toast(r.error, "error");
+          }
+          toast("Size " + sz + (nowOut ? " marked sold out." : " back in stock."), "success");
+        });
+      });
+
+      card.querySelector(".del-btn").addEventListener("click", async function () {
+        if (!getPassword()) return needPassword();
+        if (!confirm("Delete " + p.name + " from the store?")) return;
+        card.classList.add("busy");
+        const r = await adminFetch("/api/admin/products/" + p.id, { method: "DELETE" });
+        card.classList.remove("busy");
+        if (!r.ok) return toast(r.error, "error");
+        card.remove();
+        if (!box.children.length) {
+          box.innerHTML = '<p class="muted note">No shoes in database yet. Tap <strong>Load Original 10 Shoes</strong> above or add a new shoe.</p>';
+        }
+        toast(p.name + " deleted.", "success");
+      });
+
+      return card;
+    }
+
     async function loadProducts() {
-      const box = document.getElementById("products-list");
+      const box = $("products-list");
       try {
         const res = await fetch(BACKEND_URL + "/api/products");
         const data = await res.json();
-        const products = data.products || new Array();
+        const products = data.products || [];
 
         if (products.length === 0) {
-          box.innerHTML = '<p class="muted" style="font-size:0.86rem;">No shoes in database yet. Tap <strong>Load Original 10 Shoes</strong> above or add a new shoe.</p>';
+          box.innerHTML = '<p class="muted note">No shoes in database yet. Tap <strong>Load Original 10 Shoes</strong> above or add a new shoe.</p>';
           return;
         }
 
+        const frag = document.createDocumentFragment();
+        products.forEach(function (p) { frag.appendChild(buildShoeCard(p, box)); });
         box.innerHTML = "";
-        products.forEach(function(p) {
-          const card = document.createElement("div");
-          card.className = "shoe-card";
-
-          const colorArr = String(p.colors || "").split(",").map(function(c) { return c.trim(); }).filter(Boolean);
-          const outSizes = String(p.sold_out_sizes || "").split(",").map(function(s) { return s.trim(); }).filter(Boolean);
-
-          const colorChips = colorArr.map(function(rawC, idx) {
-            const isOut = rawC.includes("[SOLD OUT]");
-            const label = rawC.replace("[SOLD OUT]", "").trim();
-            return '<button type="button" class="chip ' + (isOut ? "out" : "") + '" data-cidx="' + idx + '">' + esc(label) + '</button>';
-          }).join("");
-
-          const sizeChips = ALL_SIZES.map(function(sz) {
-            const isOut = outSizes.includes(sz);
-            return '<button type="button" class="chip ' + (isOut ? "out" : "") + '" data-sz="' + sz + '">' + sz + '</button>';
-          }).join("");
-
-          card.innerHTML =
-            '<div class="shoe-top">' +
-              '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" />' +
-              '<div style="flex:1;min-width:0;">' +
-                '<strong style="font-size:1.05rem;">' + esc(p.name) + '</strong>' +
-                '<div class="muted" style="font-size:0.8rem;">' + esc(p.badge || "House") + ' · ' + (p.in_stock ? "In Stock" : "Sold Out") + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="shoe-controls">' +
-              '<input type="number" class="price-input" value="' + Number(p.price) + '" />' +
-              '<button type="button" class="btn-primary save-price-btn">Save Price</button>' +
-              '<button type="button" class="btn-danger del-btn">Delete</button>' +
-            '</div>' +
-            '<div><span style="font-size:0.75rem;font-weight:600;color:var(--muted);">Tap Color to Toggle In/Out of Stock:</span><div class="chip-row" style="margin-top:0.35rem;">' + colorChips + '</div></div>' +
-            '<div><span style="font-size:0.75rem;font-weight:600;color:var(--muted);">Tap Size to Toggle Out of Stock:</span><div class="chip-row" style="margin-top:0.35rem;">' + sizeChips + '</div></div>';
-
-          card.querySelector(".save-price-btn").addEventListener("click", async function() {
-            const pw = getPassword();
-            if (!pw) return alert("Enter Admin Password at the top first.");
-            const newPrice = Number(card.querySelector(".price-input").value);
-            const r = await fetch(BACKEND_URL + "/api/admin/products/" + p.id, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json", "x-admin-password": pw },
-              body: JSON.stringify({ price: newPrice })
-            });
-            const d = await r.json();
-            alert(d.message || d.error || "Done");
-            loadProducts();
-          });
-
-          card.querySelectorAll("[data-cidx]").forEach(function(btn) {
-            btn.addEventListener("click", async function() {
-              const pw = getPassword();
-              if (!pw) return alert("Enter Admin Password at the top first.");
-              const idx = Number(btn.dataset.cidx);
-              const cur = colorArr[idx];
-              colorArr[idx] = cur.includes("[SOLD OUT]") ? cur.replace("[SOLD OUT]", "").trim() : cur + " [SOLD OUT]";
-              await fetch(BACKEND_URL + "/api/admin/products/" + p.id, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json", "x-admin-password": pw },
-                body: JSON.stringify({ colors: colorArr.join(", ") })
-              });
-              loadProducts();
-            });
-          });
-
-          card.querySelectorAll("[data-sz]").forEach(function(btn) {
-            btn.addEventListener("click", async function() {
-              const pw = getPassword();
-              if (!pw) return alert("Enter Admin Password at the top first.");
-              const sz = btn.dataset.sz;
-              const nextOut = outSizes.includes(sz) ? outSizes.filter(function(s) { return s !== sz; }) : outSizes.concat(sz);
-              await fetch(BACKEND_URL + "/api/admin/products/" + p.id, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json", "x-admin-password": pw },
-                body: JSON.stringify({ sold_out_sizes: nextOut.join(",") })
-              });
-              loadProducts();
-            });
-          });
-
-          card.querySelector(".del-btn").addEventListener("click", async function() {
-            const pw = getPassword();
-            if (!pw) return alert("Enter Admin Password at the top first.");
-            if (!confirm("Delete " + p.name + "?")) return;
-            await fetch(BACKEND_URL + "/api/admin/products/" + p.id, {
-              method: "DELETE",
-              headers: { "x-admin-password": pw }
-            });
-            loadProducts();
-          });
-
-          box.appendChild(card);
-        });
+        box.appendChild(frag);
       } catch (_e) {
-        box.innerHTML = '<p style="color:#b91c1c;font-size:0.86rem;">Server is waking up or unreachable. Try refreshing in a few seconds.</p>';
+        box.innerHTML = '<p class="err note">Server is waking up or unreachable. Tap <strong>Refresh</strong> in a few seconds.</p>';
       }
     }
 
-    document.getElementById("refresh-btn").addEventListener("click", loadProducts);
+    $("refresh-btn").addEventListener("click", function () {
+      $("products-list").innerHTML = '<div class="skeleton"></div>';
+      loadProducts();
+    });
 
-    document.getElementById("seed-btn").addEventListener("click", async function() {
-      const pw = getPassword();
-      const status = document.getElementById("global-status");
-      const seedBtn = document.getElementById("seed-btn");
+    // ============================ LOAD ORIGINAL 10 ============================
+    function setGlobalStatus(text, kind) {
+      const s = $("global-status");
+      s.textContent = text;
+      s.className = "status" + (kind ? " " + kind : "");
+    }
 
-      if (!pw) {
-        status.style.color = "#b91c1c";
-        status.textContent = "Enter your Admin Password first.";
+    $("seed-btn").addEventListener("click", async function () {
+      const seedBtn = $("seed-btn");
+
+      if (!getPassword()) {
+        setGlobalStatus("Enter your Admin Password first.", "err");
+        needPassword();
         return;
       }
 
       seedBtn.disabled = true;
-      status.style.color = "var(--sapphire)";
-      status.textContent = "Checking existing shoes in store...";
+      setGlobalStatus("Checking existing shoes in store...");
 
       try {
         const existingRes = await fetch(BACKEND_URL + "/api/products");
         const existingData = await existingRes.json();
         if (!existingRes.ok) {
-          status.style.color = "#b91c1c";
-          status.textContent = existingData.error || "Could not check existing shoes.";
+          setGlobalStatus(existingData.error || "Could not check existing shoes.", "err");
           return;
         }
 
         const existingNames = new Set(
-          (existingData.products || new Array()).map(function(p) {
-            return String(p.name || "").toLowerCase().trim();
-          })
+          (existingData.products || []).map(function (p) { return String(p.name || "").toLowerCase().trim(); })
         );
 
-        const missing = ORIGINAL_10.filter(function(shoe) {
+        const missing = ORIGINAL_10.filter(function (shoe) {
           return !existingNames.has(shoe.name.toLowerCase().trim());
         });
 
         if (missing.length === 0) {
-          status.style.color = "var(--sapphire)";
-          status.textContent = "All 10 original shoes are already in the store.";
+          setGlobalStatus("All 10 original shoes are already in the store.");
           return;
         }
 
         let addedCount = 0;
         for (let i = 0; i < missing.length; i++) {
-          status.textContent = "Adding " + missing[i].name + " (" + (i + 1) + "/" + missing.length + ")...";
-          const postRes = await fetch(BACKEND_URL + "/api/admin/products", {
+          setGlobalStatus("Adding " + missing[i].name + " (" + (i + 1) + "/" + missing.length + ")...");
+          const r = await adminFetch("/api/admin/products", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-admin-password": pw },
+            headers: productHeaders(),
             body: JSON.stringify(missing[i])
           });
-          const postData = await postRes.json();
-          if (!postRes.ok) {
-            status.style.color = "#b91c1c";
-            status.textContent = postData.error || "Failed while adding " + missing[i].name + ".";
+          if (!r.ok) {
+            setGlobalStatus(r.error || "Failed while adding " + missing[i].name + ".", "err");
             if (addedCount > 0) loadProducts();
             return;
           }
           addedCount++;
         }
 
-        status.style.color = "#16a34a";
-        status.textContent = "Loaded " + addedCount + " missing shoe(s) into the store!";
+        setGlobalStatus("Loaded " + addedCount + " missing shoe(s) into the store!", "ok");
         loadProducts();
       } catch (_err) {
-        status.style.color = "#b91c1c";
-        status.textContent = "Network error—server may be waking up. Try again in a few seconds.";
+        setGlobalStatus("Network error—server may be waking up. Try again in a few seconds.", "err");
       } finally {
         seedBtn.disabled = false;
       }
     });
 
-    document.getElementById("add-form").addEventListener("submit", async function(e) {
+    // ============================ ADD NEW SHOE ============================
+    // Phone photos are huge (4-10 MB). Shrink to a web size so the shop loads fast for customers.
+    async function shrinkImage(file, maxSide, quality) {
+      try {
+        let source = null, w = 0, h = 0, objectUrl = "";
+        if (window.createImageBitmap) {
+          try {
+            source = await createImageBitmap(file, { imageOrientation: "from-image" });
+            w = source.width; h = source.height;
+          } catch (_e) { source = null; }
+        }
+        if (!source) {
+          objectUrl = URL.createObjectURL(file);
+          const img = new Image();
+          await new Promise(function (resolve, reject) { img.onload = resolve; img.onerror = reject; img.src = objectUrl; });
+          source = img; w = img.naturalWidth; h = img.naturalHeight;
+        }
+        const scale = Math.min(1, maxSide / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w * scale));
+        const ch = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(source, 0, 0, cw, ch);
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        const blob = await new Promise(function (resolve) { canvas.toBlob(resolve, "image/jpeg", quality); });
+        return blob && blob.size < file.size ? blob : file;
+      } catch (_e) {
+        return file;
+      }
+    }
+
+    $("new-photo").addEventListener("change", function () {
+      const preview = $("photo-preview");
+      const file = this.files && this.files[0];
+      if (preview.dataset.url) { URL.revokeObjectURL(preview.dataset.url); preview.dataset.url = ""; }
+      if (!file) { preview.classList.remove("show"); return; }
+      const url = URL.createObjectURL(file);
+      preview.dataset.url = url;
+      preview.src = url;
+      preview.classList.add("show");
+    });
+
+    function setAddStatus(text, kind) {
+      const s = $("add-status");
+      s.textContent = text;
+      s.className = "status" + (kind ? " " + kind : "");
+    }
+
+    $("add-form").addEventListener("submit", async function (e) {
       e.preventDefault();
-      const pw = getPassword();
-      const status = document.getElementById("add-status");
-      const btn = document.getElementById("publish-btn");
-      if (!pw) {
-        status.textContent = "Enter your Admin Password at the top first.";
+      const btn = $("publish-btn");
+
+      if (!getPassword()) {
+        setAddStatus("Enter your Admin Password at the top first.", "err");
+        needPassword();
         return;
       }
 
-      const fileInput = document.getElementById("new-photo");
+      const fileInput = $("new-photo");
       const file = fileInput.files && fileInput.files[0];
       if (!file) {
-        status.textContent = "Please choose a shoe photo.";
+        setAddStatus("Please choose a shoe photo.", "err");
+        return;
+      }
+
+      const name = $("new-name").value.trim();
+      const price = Math.round(Number($("new-price").value));
+      const colors = $("new-colors").value.trim();
+      if (!name || !price || price < 1 || !colors) {
+        setAddStatus("Fill in the name, a price above 0, and at least one color.", "err");
         return;
       }
 
       btn.disabled = true;
-      status.textContent = "Uploading photo...";
+      setAddStatus("Preparing photo...");
 
       try {
-        const upRes = await fetch(BACKEND_URL + "/api/admin/upload", {
+        const photo = await shrinkImage(file, 1000, 0.82);
+
+        setAddStatus("Uploading photo...");
+        const up = await adminFetch("/api/admin/upload", {
           method: "POST",
-          headers: {
-            "Content-Type": file.type,
-            "x-admin-password": pw
-          },
-          body: file
-        });
-        const upData = await upRes.json();
-        if (!upRes.ok) {
-          status.textContent = upData.error || "Could not upload image.";
-          btn.disabled = false;
+          headers: { "Content-Type": photo.type || file.type },
+          body: photo
+        }, 60000);
+        if (!up.ok) {
+          setAddStatus(up.error || "Could not upload image.", "err");
           return;
         }
 
-        status.textContent = "Publishing shoe...";
-        const prodRes = await fetch(BACKEND_URL + "/api/admin/products", {
+        setAddStatus("Publishing shoe...");
+        const prod = await adminFetch("/api/admin/products", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-admin-password": pw },
+          headers: productHeaders(),
           body: JSON.stringify({
-            name: document.getElementById("new-name").value.trim(),
-            price: Number(document.getElementById("new-price").value),
-            badge: document.getElementById("new-badge").value.trim() || "New",
-            colors: document.getElementById("new-colors").value.trim(),
-            blurb: document.getElementById("new-blurb").value.trim(),
-            image_url: upData.image_url
+            name: name,
+            price: price,
+            badge: $("new-badge").value.trim() || "New",
+            colors: colors,
+            blurb: $("new-blurb").value.trim(),
+            image_url: up.data.image_url
           })
         });
-        const prodData = await prodRes.json();
-        if (!prodRes.ok) {
-          status.textContent = prodData.error || "Could not save shoe.";
-          btn.disabled = false;
+        if (!prod.ok) {
+          setAddStatus(prod.error || "Could not save shoe.", "err");
           return;
         }
 
-        status.textContent = "Shoe published live! 🎉";
-        document.getElementById("add-form").reset();
+        setAddStatus("Shoe published live! 🎉", "ok");
+        toast(name + " is live in the store.", "success");
+        $("add-form").reset();
+        $("photo-preview").classList.remove("show");
         loadProducts();
       } catch (_err) {
-        status.textContent = "Network error—please try again.";
+        setAddStatus("Network error—please try again.", "err");
       } finally {
         btn.disabled = false;
       }
