@@ -1,6 +1,9 @@
  // Live Render backend URL
 const BACKEND_URL = "https://nevaxban.onrender.com";
 
+// Wake the server the moment any page opens, so it is ready by the time someone taps Pay
+try { fetch(BACKEND_URL + "/api/health", { mode: "no-cors", cache: "no-store" }).catch(function () {}); } catch (_e) {}
+
 const MAX_QTY = 10;              // the server never charges more than 10 pairs of one item
 const ORDER_KEY = "nvx_last_order"; // remembers the last payment, so it survives page changes
 const PRODUCTS_KEY = "nvx_products_v1"; // last known shoes/prices, so pages open instantly
@@ -55,13 +58,27 @@ function loadSavedBag() {
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
+  const method = String(options.method || "GET").toUpperCase();
+  const attempts = method === "GET" ? 2 : 1; // only GETs are retried (never a payment)
+  let lastErr;
+  for (let i = 0; i < attempts; i++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      if (i < attempts - 1 && [502, 503, 504].includes(res.status)) {
+        await new Promise((r) => setTimeout(r, 2500));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 2500));
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw lastErr;
 }
 
 const state = {
@@ -130,7 +147,7 @@ async function fetchVerifiedScores(rawPhone, showFeedback = false) {
     const res = await fetchWithTimeout(
       `${BACKEND_URL}/api/scores/${encodeURIComponent(phone)}`,
       {},
-      15000
+      30000
     );
     if (!res.ok) {
       if (showFeedback && spentEl) {
@@ -272,7 +289,7 @@ async function loadDynamicProducts() {
 
   // 2) Then quietly refresh from the server and only touch the page if something changed
   try {
-    const res = await fetchWithTimeout(`${BACKEND_URL}/api/products`, {}, 8000);
+    const res = await fetchWithTimeout(`${BACKEND_URL}/api/products`, {}, 30000);
     if (!res.ok) return;
     const data = await res.json();
     const products = Array.isArray(data.products) ? data.products : new Array();
@@ -710,7 +727,7 @@ function removePaidItems(paid) {
 
 async function fetchOrderStatus(ref) {
   try {
-    const res = await fetchWithTimeout(`${BACKEND_URL}/api/order-status/${encodeURIComponent(ref)}`, {}, 8000);
+    const res = await fetchWithTimeout(`${BACKEND_URL}/api/order-status/${encodeURIComponent(ref)}`, {}, 20000);
     if (!res.ok) return null;
     const data = await res.json();
     return data && data.status ? String(data.status) : null;
@@ -802,6 +819,10 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
   if (note) note.textContent = "Sending M-Pesa prompt to your phone... (can take up to 30 seconds)";
 
   try {
+    // If the server was asleep, wake it first so the M-Pesa prompt is not lost to a timeout
+    if (note) note.textContent = "Connecting to the payment server...";
+    await fetchWithTimeout(`${BACKEND_URL}/api/health`, {}, 45000).catch(() => {});
+    if (note) note.textContent = "Sending M-Pesa prompt to your phone... (can take up to 30 seconds)";
     const response = await fetchWithTimeout(
       `${BACKEND_URL}/api/checkout`,
       {
@@ -814,7 +835,7 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
           redeemScores: discount
         })
       },
-      40000
+      60000
     );
 
     const data = await response.json().catch(() => ({}));
@@ -855,7 +876,7 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
     if (note) {
       note.textContent = err && err.name === "AbortError"
         ? "The payment server is slow to respond. Please wait a minute and try again."
-        : "Network error or server waking up. Please try again.";
+        : "Could not reach the payment server. Check your internet and tap Pay again in a few seconds.";
     }
     if (payBtn) payBtn.disabled = false;
   }

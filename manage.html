@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#f4f7fb" />
   <title>Manage Shoes · Nevaxban Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -481,6 +482,7 @@
 
   <script>
     const BACKEND_URL = "https://" + "nevaxban." + "onrender.com";
+    try { fetch(BACKEND_URL + "/api/health", { mode: "no-cors", cache: "no-store" }).catch(function () {}); } catch (_e) {}
     const ALL_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
 
     const ORIGINAL_10 = [
