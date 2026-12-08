@@ -747,8 +747,20 @@ select, input {
 .about-points li { background: var(--mist); border-radius: 12px; padding: 0.7rem 0.9rem; font-size: 0.95rem; }
 .about-points strong { color: var(--sapphire); }
 
-/* Phone header: original layout, with the logo stretched across the full width above the buttons */
+/* Phone header: logo on the left with About at the top right; WhatsApp, Score and Bag on the row below */
 @media (max-width: 600px) {
-  .wordmark { display: block; width: 100%; }
+  .bar { justify-content: flex-start; column-gap: 0.35rem; }
+  .actions { display: contents; }
+  .wordmark { display: block; flex: 1 1 calc(100% - 6rem); min-width: 0; }
   .brand-logo { display: block; width: 100%; height: auto; max-height: 6rem; object-fit: contain; object-position: left center; }
+  .about-btn { flex: 0 0 auto; margin-left: auto; }
+}
+
+/* Phone header: same layout, just shorter */
+@media (max-width: 600px) {
+  .bar { padding-top: 0.3rem; padding-bottom: 0.3rem; row-gap: 0.3rem; }
+  .brand-logo { max-height: 3.2rem; }
+  .actions .about-btn, .actions .wa-btn, .actions .score-pill, .actions .bag-btn { min-height: 2.25rem; }
+  .actions .score-pill { padding-top: 0; padding-bottom: 0; }
+  .nav a { min-height: 2.4rem; }
 }
