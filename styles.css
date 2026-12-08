@@ -722,3 +722,27 @@ select, input {
 @media (max-width: 720px) {
   html.bag-open, html.bag-open body { overflow: hidden; }
 }
+
+/* About Nevaxban button + popup */
+.about-btn { white-space: nowrap; font-weight: 600; }
+.about-btn .short { display: none; }
+@media (max-width: 640px) {
+  .about-btn .long { display: none; }
+  .about-btn .short { display: inline; }
+}
+.about-backdrop { position: fixed; inset: 0; background: rgba(12, 35, 64, 0.55); z-index: 1000; }
+.about-modal {
+  position: fixed; z-index: 1001; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(34rem, calc(100vw - 2rem)); max-height: 85vh; overflow-y: auto;
+  background: var(--surface); color: var(--ink); border-radius: 20px;
+  padding: 1.6rem 1.5rem 1.4rem; box-shadow: 0 24px 60px rgba(12, 35, 64, 0.35);
+}
+.about-modal[hidden], .about-backdrop[hidden] { display: none; }
+.about-modal h2 { font-family: var(--display); font-size: 1.9rem; margin: 0.5rem 0 0.7rem; }
+.about-modal h2 em { font-style: normal; color: var(--sapphire); }
+.about-modal .about-lede { font-size: 1.1rem; font-weight: 500; margin: 0 0 0.8rem; }
+.about-modal p { line-height: 1.65; }
+.about-modal .about-body { color: var(--muted); margin: 0 0 0.8rem; }
+.about-points { list-style: none; padding: 0; margin: 1rem 0 1.2rem; display: grid; gap: 0.6rem; }
+.about-points li { background: var(--mist); border-radius: 12px; padding: 0.7rem 0.9rem; font-size: 0.95rem; }
+.about-points strong { color: var(--sapphire); }

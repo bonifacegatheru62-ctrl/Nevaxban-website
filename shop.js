@@ -972,3 +972,46 @@ loadDynamicProducts().then(() => {
     });
   } catch (_e) {}
 })();
+
+
+// "Know about Nevaxban" button + popup (added on every page)
+(function () {
+  try {
+    const actions = document.querySelector(".header .actions");
+    if (!actions || document.getElementById("about-modal")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ghost about-btn";
+    btn.innerHTML = '<span class="long">Know about Nevaxban</span><span class="short">About</span>';
+    btn.setAttribute("aria-label", "Know about Nevaxban");
+    actions.insertBefore(btn, actions.firstChild);
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "about-backdrop";
+    backdrop.hidden = true;
+
+    const modal = document.createElement("div");
+    modal.className = "about-modal";
+    modal.id = "about-modal";
+    modal.hidden = true;
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "About Nevaxban");
+    modal.innerHTML =
+      '<p class="about-lede">Nevar means snow. Urban is the city. Nevaxban is the two together.</p>' +
+      '<p class="about-body">The name is inspired by the way snow looks: bright, clean, and untouched. Every pair starts like fresh snow, and the city does the rest. You pick your pair, pay with M-Pesa, and we bring it to you.</p>' +
+      '<p class="about-body">We are only getting started. Every pair we send out and every happy customer adds another footprint. Come walk with us.</p>' +
+      '<button type="button" class="ghost" data-about-close>Close</button>';
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(modal);
+
+    function open() { backdrop.hidden = false; modal.hidden = false; }
+    function close() { backdrop.hidden = true; modal.hidden = true; btn.focus(); }
+    btn.addEventListener("click", open);
+    backdrop.addEventListener("click", close);
+    modal.querySelector("[data-about-close]").addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
+  } catch (_e) {}
+})();
