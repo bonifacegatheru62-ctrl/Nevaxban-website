@@ -407,6 +407,50 @@ function getTotals() {
   return { subtotal, discount, finalTotal };
 }
 
+// Pay on delivery: switched on and priced by the owner on manage.html
+const pod = { enabled: false, fee: 0, chosen: false };
+fetchWithTimeout(`${BACKEND_URL}/api/settings`, {}, 45000)
+  .then((r) => r.json())
+  .then((s) => {
+    pod.enabled = !!s.podEnabled;
+    pod.fee = Number(s.parcelFee) || 0;
+    renderBag();
+  })
+  .catch(() => {});
+
+document.addEventListener("change", (e) => {
+  if (e.target.name !== "pay-method") return;
+  pod.chosen = e.target.value === "POD";
+  if (pod.chosen) state.redeem = false;
+  renderBag();
+});
+
+const NAIROBI_AREAS = ["CBD", "Buruburu", "Dagoretti", "Donholm", "Eastleigh", "Embakasi", "Gigiri", "Industrial Area", "Kahawa", "Kangemi", "Karen", "Kariobangi", "Kasarani", "Kawangware", "Kayole", "Kibera", "Kileleshwa", "Kilimani", "Lang'ata", "Lavington", "Madaraka", "Mathare", "Muthaiga", "Ngara", "Pangani", "Parklands", "Pipeline", "Roysambu", "Ruaraka", "Runda", "South B", "South C", "Umoja", "Upper Hill", "Uthiru", "Waithaka", "Westlands", "Zimmerman"];
+
+// Area list and clearer labels, shown only for pay on delivery
+function updateDeliveryFields(onDelivery) {
+  const location = document.querySelector("#location");
+  const phone = document.querySelector("#phone");
+  if (!location || !phone) return;
+  let wrap = document.querySelector("#area-wrap");
+  if (!wrap) {
+    wrap = document.createElement("label");
+    wrap.id = "area-wrap";
+    wrap.textContent = "Nairobi area (pay on delivery is within Nairobi only)";
+    const select = document.createElement("select");
+    select.id = "area";
+    select.style.cssText = "width:100%;min-height:2.75rem;font:inherit;";
+    select.add(new Option("Choose your area", ""));
+    NAIROBI_AREAS.forEach((a) => select.add(new Option(a, a)));
+    wrap.appendChild(select);
+    location.closest("label").before(wrap);
+  }
+  wrap.hidden = !onDelivery;
+  wrap.style.display = onDelivery ? "" : "none";
+  location.closest("label").firstChild.textContent = onDelivery ? "Street, building or landmark" : "Delivery location (Nairobi)";
+  phone.closest("label").firstChild.textContent = onDelivery ? "Your phone number (pays the fee, and we call it on delivery)" : "M-Pesa number";
+}
+
 function renderBag() {
   const countEl = document.querySelector("[data-bag-count]");
   const linesEl = document.querySelector("#lines");
@@ -448,6 +492,21 @@ function renderBag() {
     ? `<p class="muted" style="color:#0f4c92;font-weight:600;margin-top:0.5rem;">Score Discount Applied: -${kes(discount)}</p>`
     : "";
 
+  const onDelivery = pod.enabled && pod.chosen;
+  const option = (value, label, checked) =>
+    `<label style="display:flex;gap:0.5rem;align-items:center;margin-top:0.35rem;"><input type="radio" name="pay-method" value="${value}" ${checked ? "checked" : ""} style="width:auto;min-height:0;margin:0;" />${label}</label>`;
+  const methodSection = pod.enabled
+    ? `<fieldset style="margin-top:0.85rem;border:0;padding:0;font-size:0.9rem;">
+        <legend style="font-weight:600;">How do you want to pay?</legend>
+        ${option("FULL", "Pay in full now", !onDelivery)}
+        ${option("POD", `Pay on delivery (${kes(pod.fee)} parcel fee now)`, onDelivery)}
+      </fieldset>`
+    : "";
+  if (onDelivery) scoreSection = "";
+  updateDeliveryFields(onDelivery);
+  const payBtn = document.querySelector("#pay-form .pay");
+  if (payBtn) payBtn.textContent = onDelivery ? "Pay parcel fee with M-Pesa" : "Pay with M-Pesa";
+
   linesEl.innerHTML =
     state.items
       .map(
@@ -465,9 +524,13 @@ function renderBag() {
       </div>`
       )
       .join("") +
+    methodSection +
     scoreSection +
     discountLine +
-    `<p class="price bag-total"><span>Total to Pay</span><span>${kes(finalTotal)}</span></p>`;
+    (onDelivery
+      ? `<p class="price bag-total"><span>Pay now (parcel fee)</span><span>${kes(pod.fee)}</span></p>
+         <p class="price bag-total"><span>Pay on delivery</span><span>${kes(subtotal)}</span></p>`
+      : `<p class="price bag-total"><span>Total to Pay</span><span>${kes(finalTotal)}</span></p>`);
 
   linesEl.querySelectorAll("[data-qty-idx]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -599,7 +662,9 @@ function whatsappReceiptUrl(o) {
     `Delivery Landmark: ${o.location}\n` +
     `Items:\n${lines}\n` +
     (o.redeemed > 0 ? `Scores Used: -KES ${o.redeemed}\n` : "") +
-    `Total Paid: KES ${o.charged}\n` +
+    (o.balanceDue > 0
+      ? `Parcel Fee Paid: KES ${o.charged}\nTo Pay on Delivery: KES ${o.balanceDue}\n`
+      : `Total Paid: KES ${o.charged}\n`) +
     `Verify receipt: ${absoluteReceiptUrl(o.ref)}`
   );
   return "https://" + "wa.me/254783499140?text=" + text;
@@ -807,12 +872,20 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
     if (note) note.textContent = "Use a Safaricom number, like 0712 345 678.";
     return;
   }
+  const area = document.querySelector("#area")?.value || "";
+  if (pod.enabled && pod.chosen && !area) {
+    if (note) note.textContent = "Choose your Nairobi area.";
+    return;
+  }
   if (state.items.length === 0) {
     if (note) note.textContent = "Add a shoe to your bag first.";
     return;
   }
 
-  const { discount, finalTotal } = getTotals();
+  const totals = getTotals();
+  const onDelivery = pod.enabled && pod.chosen;
+  const discount = onDelivery ? 0 : totals.discount;
+  const finalTotal = onDelivery ? pod.fee : totals.finalTotal;
   const snapshotItems = state.items.map((item) => ({ ...item }));
 
   if (payBtn) payBtn.disabled = true;
@@ -832,7 +905,9 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
           phone,
           deliveryLocation,
           items: snapshotItems,
-          redeemScores: discount
+          redeemScores: discount,
+          paymentMethod: onDelivery ? "POD" : "FULL",
+          area
         })
       },
       60000
@@ -853,9 +928,10 @@ document.querySelector("#pay-form")?.addEventListener("submit", async (event) =>
     const order = {
       ref: data.orderRef,
       phone,
-      location: deliveryLocation,
+      location: onDelivery ? `${area}, ${deliveryLocation}` : deliveryLocation,
       items: snapshotItems,
       charged: data.chargedAmount,
+      balanceDue: data.balanceDue || 0,
       redeemed: data.redeemedScores || 0,
       startedAt: Date.now(),
       status: "PENDING",

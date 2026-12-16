@@ -427,6 +427,14 @@
     </section>
 
     <section class="panel">
+      <h2>Pay on Delivery</h2>
+      <p class="muted note">Customers pay the parcel fee by M-Pesa now and the shoes when they arrive.</p>
+      <label style="display:flex;gap:0.5rem;align-items:center;"><input type="checkbox" id="pod-enabled" style="width:auto;min-height:0;" disabled /> Offer pay on delivery</label>
+      <label>Parcel fee (KES) <input type="number" id="pod-fee" min="10" step="1" inputmode="numeric" disabled /></label>
+      <button type="button" class="btn-outline btn-small" id="pod-save" disabled>Save</button>
+    </section>
+
+    <section class="panel">
       <div class="section-head">
         <h2>Delivery Bag · Active Orders <span class="count-badge" id="orders-count" hidden>0</span></h2>
         <button type="button" class="btn-outline btn-small" id="load-orders-btn">Refresh Orders</button>
@@ -621,6 +629,32 @@
       toast("Order marked as delivered.", "success");
     }
 
+    async function loadPodSettings() {
+      const r = await adminFetch("/api/admin/settings");
+      if (!r.ok) { toast(r.error, "error"); return; }
+      $("pod-enabled").checked = r.data.podEnabled;
+      $("pod-fee").value = r.data.parcelFee;
+      ["pod-enabled", "pod-fee", "pod-save"].forEach(function (id) { $(id).disabled = false; });
+    }
+
+    $("pod-save").addEventListener("click", async function () {
+      const r = await adminFetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ podEnabled: $("pod-enabled").checked, parcelFee: Number($("pod-fee").value) })
+      });
+      toast(r.ok ? "Pay on delivery settings saved." : r.error, r.ok ? "success" : "error");
+    });
+
+    async function markOrderReturned(orderRef, btn) {
+      if (!confirm("Customer did not take this order?")) return;
+      btn.disabled = true;
+      const r = await adminFetch("/api/admin/orders/" + encodeURIComponent(orderRef) + "/return", { method: "PATCH" });
+      if (!r.ok) { btn.disabled = false; toast(r.error, "error"); return; }
+      ordersSig = "";
+      loadOrders(false);
+    }
+
     function buildOrderCard(o, isFresh) {
       const itemsLines = (o.items || []).map(function (i) {
         return '<div class="bag-line">' +
@@ -636,9 +670,11 @@
         ? new Date(o.created_at).toLocaleString("en-KE", { dateStyle: "short", timeStyle: "short" })
         : "";
 
-      const isCompleted = o.status === "COMPLETED";
+      const isPod = o.status === "POD";
+      const isCompleted = o.status === "COMPLETED" || isPod;
       const actionBlock = isCompleted
-        ? '<button type="button" class="bag-deliver-btn">Mark Delivered ✓</button>'
+        ? '<button type="button" class="bag-deliver-btn">' + (isPod ? "Cash received, delivered ✓" : "Mark Delivered ✓") + '</button>' +
+          (isPod ? '<button type="button" class="btn-outline btn-small bag-return-btn">Not taken</button>' : "")
         : '<div class="review-alert">Amount mismatch. Check the M-Pesa SMS before doing anything.</div>';
 
       const card = document.createElement("div");
@@ -652,13 +688,17 @@
         '<div class="bag-meta">' +
           '<div><span class="muted">Delivery location:</span> <strong>' + esc(o.delivery_location) + '</strong></div>' +
           '<div><span class="muted">M-Pesa number:</span> <strong>' + esc(o.phone_number) + '</strong> · <a href="receipt.html?ref=' + encodeURIComponent(o.order_ref) + '" target="_blank" rel="noopener">Receipt</a></div>' +
-          '<p class="bag-total">Total Paid: ' + esc(kes(o.amount_expected)) + '</p>' +
+          (isPod
+            ? '<p class="bag-total">Collect on delivery: ' + esc(kes(o.balance_due)) + '</p><div class="muted">Parcel fee paid: ' + esc(kes(o.amount_expected)) + '</div>'
+            : '<p class="bag-total">Total Paid: ' + esc(kes(o.amount_expected)) + '</p>') +
         '</div>' +
         actionBlock;
 
       if (isCompleted) {
         const btn = card.querySelector(".bag-deliver-btn");
         btn.addEventListener("click", function () { markOrderDelivered(o.order_ref, card, btn); });
+        const back = card.querySelector(".bag-return-btn");
+        if (back) back.addEventListener("click", function () { markOrderReturned(o.order_ref, back); });
       }
       return card;
     }
@@ -712,12 +752,13 @@
       }
     }
 
-    $("load-orders-btn").addEventListener("click", function () { ordersSig = ""; loadOrders(false); });
+    $("load-orders-btn").addEventListener("click", function () { ordersSig = ""; loadPodSettings(); loadOrders(false); });
 
     // Press Enter in the password box = load orders
     $("unlock-form").addEventListener("submit", function (e) {
       e.preventDefault();
       ordersSig = "";
+      loadPodSettings();
       loadOrders(false);
     });
 

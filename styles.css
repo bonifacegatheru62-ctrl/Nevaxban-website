@@ -7,18 +7,13 @@
   --line: #d5e2ef;
   --sapphire: #0f4c92;
   --ice: #d7e6f6;
-  /* Easy knobs: wallpaper strength (lower = more visible), focal point, card photo shape, blurb lines */
-  --wall-top: rgba(244, 247, 251, 0.28);
-  --wall-bottom: rgba(244, 247, 251, 0.62);
-  --wall-pos: center;
-  --card-img-ratio: 5 / 4;
-  --blurb-lines: 2;
   --sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
   --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+  --blurb-lines: 2; /* shoe description length on cards: 1 = shortest, 2 = default */
 }
 
 * { box-sizing: border-box; }
-html { color-scheme: light; background: var(--paper); -webkit-text-size-adjust: 100%; }
+html { color-scheme: light; }
 
 html, body {
   width: 100%;
@@ -26,35 +21,36 @@ html, body {
   overflow-x: clip;
 }
 
+
 body {
   margin: 0;
+  background-color: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
   line-height: 1.5;
 }
 
-/* Wallpaper: its own fixed layer. It always fills exactly the phone screen (no stretching over the
-   whole page, no jumping while scrolling) and works on iPhone, Android and desktop. */
+/* Wallpaper: a fixed layer the size of the screen, so it fits any phone and is never
+   stretched over a long page. Make it MORE visible: lower the two 0.xx numbers. */
 body::before {
   content: "";
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 100vh;
+  height: 100%;
   height: 100lvh;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--wall-top), var(--wall-bottom)), url("images/wallpaper.jpg");
+  background-image:
+    linear-gradient(rgba(244, 247, 251, 0.30), rgba(244, 247, 251, 0.58)),
+    url("images/wallpaper.jpg");
   background-size: cover;
-  background-position: var(--wall-pos);
+  background-position: center;
   background-repeat: no-repeat;
-  transform: translateZ(0);
 }
 
 a { color: inherit; text-decoration: none; }
-a, button, select, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button, select, input { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: 0.45; }
@@ -69,8 +65,11 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(244, 247, 251, 0.94);
+  background: rgba(244, 247, 251, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .bar, .nav, .wrap, .footer-inner {
@@ -194,7 +193,11 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 
 h1, h2, h3 { font-family: var(--display); font-weight: 560; }
 h1 { margin: 0.4rem 0 0; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 0.95; }
-.lede { max-width: 34rem; font-size: 1.125rem; color: #3b536b; }
+.lede { max-width: 34rem; font-size: 1.125rem; color: var(--muted); }
+
+h1, h2, .kicker, .lede {
+  text-shadow: 0 0 14px rgba(244, 247, 251, 0.95), 0 0 4px rgba(244, 247, 251, 0.8);
+}
 
 .hero-plates {
   display: grid;
@@ -225,21 +228,15 @@ h1 { margin: 0.4rem 0 0; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 0.95;
 /* Catalog Grid & Cards */
 .section { padding: 2.5rem 0 1rem; max-width: 100%; min-width: 0; }
 .section h2 { margin: 0; font-size: 2rem; }
-.section > .muted { color: #3b536b; }
 
 .rail {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin-top: 1.25rem;
   align-items: stretch;
   max-width: 100%;
   min-width: 0;
 }
-
-/* The shoe grid appears once, already in its final form (no jumping while the script sets up colors/prices) */
-.rail { transition: opacity 0.2s ease-out; }
-.nvx-boot .rail { opacity: 0; }
 
 .card {
   display: flex;
@@ -269,9 +266,6 @@ h1 { margin: 0.4rem 0 0; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 0.95;
   display: block;
 }
 
-/* Shorter shoe photos on the cards (the big hero photos on the home page stay square) */
-.card .plate { aspect-ratio: var(--card-img-ratio); }
-
 .tone-court, .tone-atelier { background: var(--ice); }
 .tone-harbor { background: var(--surface); }
 .tone-indigo { background: var(--mist); }
@@ -280,11 +274,11 @@ h1 { margin: 0.4rem 0 0; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 0.95;
 .tone-atelier { color: var(--sapphire); }
 
 .card-body {
-  padding: 0.85rem 1rem 1rem;
+  padding: 0.8rem 0.9rem 0.95rem;
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 0.35rem;
+  gap: 0.3rem;
   min-width: 0;
   max-width: 100%;
 }
@@ -298,9 +292,20 @@ h1 { margin: 0.4rem 0 0; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 0.95;
   color: var(--sapphire);
 }
 
-.card h3 { margin: 0; font-size: 1.4rem; line-height: 1.15; }
+.card h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
 .blurb, .muted { margin: 0; color: var(--muted); }
-.card .blurb {
+.blurb {
+  font-size: 0.88rem;
+  line-height: 1.35;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--blurb-lines);
@@ -309,43 +314,43 @@ h1 { margin: 0.4rem 0 0; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 0.95;
 }
 .price { margin: 0; font-weight: 600; }
 
-/* Card Controls: Color on top, then Size + Add side by side (keeps every card short) */
+/* Card Controls: Color, Size, Add Button */
 .card-body .row {
   margin-top: auto;
-  padding-top: 0.3rem;
+  padding-top: 0.35rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.4rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
 }
 
 .card-body .row label {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.15rem;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
   max-width: 100%;
-  font-size: 0.78rem;
+  min-width: 0;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
-.card-body .row .color-label { flex: 1 1 100%; }
-.card-body .row label:not(.color-label) { flex: 0 0 4.6rem; }
-
 .card-body .row select {
   width: 100%;
-  min-width: 0;
   max-width: 100%;
+  min-width: 0;
+  min-height: 2.4rem;
   text-overflow: ellipsis;
 }
 
 .card-body .row .add {
-  flex: 1 1 0;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
-  padding: 0 0.5rem;
+  min-height: 2.5rem;
 }
 
 .row { display: flex; gap: 0.5rem; align-items: end; }
@@ -439,7 +444,7 @@ select, input {
 .footer {
   margin-top: 3rem;
   border-top: 1px solid var(--line);
-  background: rgba(244, 247, 251, 0.94);
+  background: rgba(244, 247, 251, 0.92);
 }
 
 .footer-inner {
@@ -481,12 +486,11 @@ select, input {
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(12, 35, 64, 0.62);
+  background: rgba(12, 35, 64, 0.6);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   z-index: 30;
-}
-
-@media (min-width: 721px) {
-  .backdrop { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  animation: fadeIn 0.2s ease-out;
 }
 
 .drawer {
@@ -497,18 +501,37 @@ select, input {
   height: 100%;
   height: 100dvh;
   width: min(24rem, 100%);
-  background: var(--surface);
-  overflow-y: auto;
+  background: var(--paper);
   border-left: 1px solid var(--line);
-  --dp-x: 1.25rem;
-  --dp-y: 1.25rem;
-  padding: var(--dp-y) var(--dp-x);
+  box-shadow: -16px 0 40px rgba(12, 35, 64, 0.18);
+  padding: 0 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  display: grid;
-  align-content: start;
-  gap: 1rem;
+  animation: drawerIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Title bar stays visible while the bag scrolls */
+.drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  padding: 1rem 0 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-head h2 { margin: 0; font-size: 1.4rem; }
+
+/* Page behind the bag does not scroll while it is open (modern browsers) */
+html:has(.drawer:not([hidden])) { overflow: hidden; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawerIn { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
 
 .drawer-head, .line, .line-actions {
   display: flex;
@@ -516,19 +539,6 @@ select, input {
   justify-content: space-between;
   gap: 0.5rem;
 }
-
-/* "Your bag" title + Close stay visible while a long bag scrolls */
-.drawer-head {
-  position: sticky;
-  top: calc(var(--dp-y) * -1);
-  z-index: 2;
-  margin: calc(var(--dp-y) * -1) calc(var(--dp-x) * -1) 0;
-  padding: var(--dp-y) var(--dp-x) 0.6rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-
-.drawer-head h2 { margin: 0; }
 
 .ghost {
   border: 1px solid var(--line);
@@ -543,6 +553,8 @@ select, input {
 }
 
 .line p { margin: 0.15rem 0; }
+.line > div:first-child { min-width: 0; }
+.line strong { overflow-wrap: anywhere; }
 
 .qty {
   width: 2.25rem;
@@ -558,34 +570,20 @@ select, input {
   gap: 0.75rem;
 }
 
+/* 16px stops iPhones from zooming the page when a field is tapped */
+#pay-form input { font-size: 1rem; }
+
 .pay { width: 100%; }
+
+/* The Pay button stays reachable at the bottom while the bag scrolls */
+#pay-form .pay {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem);
+  z-index: 1;
+  box-shadow: 0 0 0 0.6rem var(--paper), 0 1.6rem 0 0.6rem var(--paper);
+}
 .note { min-height: 1.25rem; font-size: 0.9rem; margin: 0; }
 [hidden] { display: none !important; }
-
-/* Bag lines: long names/colors wrap instead of pushing the buttons off-screen */
-.line-info { flex: 1; min-width: 0; }
-.line-info strong { display: block; overflow-wrap: anywhere; }
-.line-info .muted { overflow-wrap: anywhere; }
-.line-actions { flex-shrink: 0; }
-.qty-num { min-width: 1.4rem; text-align: center; font-weight: 600; }
-.bag-empty { padding: 1.5rem 0; text-align: center; }
-.bag-total {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0.85rem 0 0;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--line);
-  font-size: 1.05rem;
-}
-
-/* Smooth open */
-.backdrop:not([hidden]) { animation: nvx-fade 0.18s ease-out; }
-.drawer:not([hidden]) { animation: nvx-slide-side 0.22s ease-out; }
-@keyframes nvx-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes nvx-slide-side { from { transform: translateX(100%); } to { transform: none; } }
-@keyframes nvx-slide-up { from { transform: translateY(100%); } to { transform: none; } }
-
 
 /* Desktop & Tablet Grids */
 @media (min-width: 720px) {
@@ -600,18 +598,28 @@ select, input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  * { scroll-behavior: auto !important; transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
 
-/* Mobile Screen Polish (360px - 600px) */
+/* ===== Phones (up to 600px) ===== */
 @media (max-width: 600px) {
-  .bar { flex-wrap: wrap; gap: 0.5rem; }
+  /* Header */
+  .bar { flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 0; }
   .brand-logo { height: 2.8rem; }
   .wordmark small { display: none; }
   .actions { gap: 0.35rem; }
   .wa-btn { padding: 0 0.65rem; font-size: 0.85rem; }
   .score-pill { padding: 0.1rem 0.65rem; }
   .bag-btn { padding: 0 0.75rem; font-size: 0.85rem; }
+
+  /* Shorter page: tighter top sections */
+  .hero { padding: 1.25rem 0 0.25rem; gap: 1rem; }
+  h1 { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+  .lede { font-size: 1rem; }
+  .score-panel { margin-top: 1rem; padding: 1rem; }
+  .score-panel strong { font-size: 2.4rem; }
+  .section { padding: 1.5rem 0 0.5rem; }
+  .section h2 { font-size: 1.6rem; }
 
   #check-score-form {
     display: flex;
@@ -626,30 +634,37 @@ select, input {
     min-width: 0;
   }
 
+  #check-score-form input { font-size: 1rem; }
+
+  /* Shoe grid: 2 columns, shorter cards, same layout */
   .rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
   }
 
-  :root { --blurb-lines: 3; }
-  .card-body { padding: 0.6rem 0.65rem 0.7rem; gap: 0.3rem; }
-  .card h3 { font-size: 1.05rem; line-height: 1.15; }
-  .card .blurb { font-size: 0.76rem; line-height: 1.3; }
-  .price { font-size: 0.92rem; }
+  .card { border-radius: 0.85rem; }
+  .card-body { padding: 0.6rem 0.6rem 0.7rem; gap: 0.25rem; }
+  .badge { font-size: 0.62rem; letter-spacing: 0.07em; line-height: 1.2; }
+  .card h3 { font-size: 1.02rem; }
+  .blurb { font-size: 0.74rem; line-height: 1.3; }
+  .price { font-size: 0.92rem; line-height: 1.2; }
 
-  .card-body .row { gap: 0.35rem; padding-top: 0.2rem; }
-  .card-body .row label { font-size: 0.7rem; }
-  .card-body .row label:not(.color-label) { flex-basis: 4rem; }
-  .card-body .row select,
+  .card-body .row { gap: 0.3rem; padding-top: 0.2rem; }
+  .card-body .row label { font-size: 0.7rem; gap: 0.12rem; }
+
+  .card-body .row select {
+    min-height: 2.3rem;
+    font-size: 1rem;          /* 16px: no iPhone auto-zoom when choosing colour or size */
+    padding: 0 0.4rem;
+  }
+
   .card-body .row .add {
-    min-height: 2.35rem;
-    font-size: 0.85rem;
+    min-height: 2.4rem;
+    font-size: 0.9rem;
   }
-  .card-body .row select { padding: 0 0.4rem; }
 
-  #check-score-form input { font-size: 16px; } /* 16px stops iPhones zooming in when you tap a field */
-
-  /* Mobile Bag Drawer Bottom Sheet */
+  /* Bag: a bottom sheet that fits the phone and scrolls */
   .drawer {
     top: auto;
     bottom: 0;
@@ -657,21 +672,36 @@ select, input {
     right: 0;
     width: 100%;
     height: auto;
-    max-height: 88dvh;
+    max-height: 90vh;
+    max-height: 90dvh;
     border-left: 0;
     border-top: 1px solid var(--line);
     border-radius: 1.35rem 1.35rem 0 0;
-    --dp-x: 1rem;
-    --dp-y: 1.15rem;
-    padding: var(--dp-y) var(--dp-x) calc(1.5rem + env(safe-area-inset-bottom));
-    animation-name: nvx-slide-up;
+    padding: 0 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -16px 40px rgba(12, 35, 64, 0.22);
     gap: 0.85rem;
+    animation-name: sheetUp;
   }
 
-  .drawer-head h2 {
-    font-size: 1.35rem;
+  .drawer-head {
+    padding: 1.35rem 0 0.55rem;
+    border-radius: 1.35rem 1.35rem 0 0;
   }
+
+  /* little grab handle */
+  .drawer-head::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 2.6rem;
+    height: 0.3rem;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  .drawer-head h2 { font-size: 1.3rem; }
 
   .line {
     align-items: flex-start;
@@ -679,36 +709,18 @@ select, input {
     padding: 0.65rem 0;
   }
 
-  .line strong {
-    font-size: 0.96rem;
-    display: block;
-  }
-
-  .line .muted {
-    font-size: 0.8rem;
-    line-height: 1.35;
-  }
-
-  .line-actions {
-    flex-shrink: 0;
-    gap: 0.35rem;
-  }
+  .line strong { font-size: 0.96rem; display: block; }
+  .line .muted { font-size: 0.8rem; line-height: 1.35; }
+  .line-actions { flex-shrink: 0; gap: 0.35rem; }
 
   .qty {
-    width: 2rem;
-    height: 2rem;
+    width: 2.4rem;
+    height: 2.4rem;
     font-weight: 700;
   }
 
-  #pay-form {
-    gap: 0.65rem;
-    padding-top: 0.25rem;
-  }
-
-  #pay-form input {
-    min-height: 2.65rem;
-    font-size: 16px; /* no iPhone auto-zoom */
-  }
+  #pay-form { gap: 0.65rem; padding-top: 0.25rem; }
+  #pay-form input { min-height: 2.75rem; font-size: 1rem; }
 
   #pay-form .pay {
     min-height: 3rem;
@@ -716,50 +728,4 @@ select, input {
     font-size: 0.98rem;
     margin-top: 0.25rem;
   }
-}
-
-/* Phone: freeze the page behind the bag while it is open */
-@media (max-width: 720px) {
-  html.bag-open, html.bag-open body { overflow: hidden; }
-}
-
-/* About Nevaxban button + popup */
-.about-btn { white-space: nowrap; font-weight: 600; }
-.about-btn .short { display: none; }
-@media (max-width: 640px) {
-  .about-btn .long { display: none; }
-  .about-btn .short { display: inline; }
-}
-.about-backdrop { position: fixed; inset: 0; background: rgba(12, 35, 64, 0.55); z-index: 1000; }
-.about-modal {
-  position: fixed; z-index: 1001; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: min(34rem, calc(100vw - 2rem)); max-height: 85vh; overflow-y: auto;
-  background: var(--surface); color: var(--ink); border-radius: 20px;
-  padding: 1.6rem 1.5rem 1.4rem; box-shadow: 0 24px 60px rgba(12, 35, 64, 0.35);
-}
-.about-modal[hidden], .about-backdrop[hidden] { display: none; }
-.about-modal h2 { font-family: var(--display); font-size: 1.9rem; margin: 0.5rem 0 0.7rem; }
-.about-modal h2 em { font-style: normal; color: var(--sapphire); }
-.about-modal .about-lede { font-size: 1.1rem; font-weight: 500; margin: 0 0 0.8rem; }
-.about-modal p { line-height: 1.65; }
-.about-modal .about-body { color: var(--muted); margin: 0 0 0.8rem; }
-.about-points { list-style: none; padding: 0; margin: 1rem 0 1.2rem; display: grid; gap: 0.6rem; }
-.about-points li { background: var(--mist); border-radius: 12px; padding: 0.7rem 0.9rem; font-size: 0.95rem; }
-.about-points strong { color: var(--sapphire); }
-
-/* Phone header: logo on the left (bigger), About + a squeezed WhatsApp / Score / Bag group on the right */
-@media (max-width: 600px) {
-  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.5rem; row-gap: 0; padding: 0.3rem 0; }
-  .wordmark { display: block; grid-column: 1; width: 100%; min-width: 0; }
-  .brand-logo { display: block; width: 100%; height: auto; max-height: 5rem; object-fit: contain; object-position: left center; }
-  .actions { grid-column: 2; display: grid; grid-template-columns: auto auto auto; gap: 0.3rem; justify-content: end; align-items: center; }
-  .actions .about-btn { grid-column: 1 / -1; justify-self: end; }
-  .actions .about-btn, .actions .wa-btn, .actions .score-pill, .actions .bag-btn { min-height: 2.1rem; font-size: 0.75rem; }
-  .actions .wa-btn { padding: 0 0.5rem; gap: 0.25rem; }
-  .actions .wa-btn svg { width: 0.9rem; height: 0.9rem; }
-  .actions .score-pill { padding: 0 0.5rem; }
-  .actions .score-pill span { font-size: 0.58rem; line-height: 1; }
-  .actions .score-pill strong { font-size: 0.9rem; line-height: 1.1; }
-  .actions .bag-btn { padding: 0 0.6rem; }
-  .nav a { min-height: 2.4rem; }
 }

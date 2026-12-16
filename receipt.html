@@ -450,7 +450,9 @@
           return;
         }
 
-        badge.textContent = "✓ PAID · VERIFIED M-PESA";
+        const owes = Number(data.balanceDue) > 0;
+        const money = (n) => "KES " + Number(n).toLocaleString("en-KE");
+        badge.textContent = owes ? "PARCEL FEE PAID · BALANCE DUE" : "✓ PAID · VERIFIED M-PESA";
         const dateStr = data.createdAt
           ? new Date(data.createdAt).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })
           : "Confirmed";
@@ -480,7 +482,8 @@
             (data.scoresBalanceAfter !== null && data.scoresBalanceAfter !== undefined
               ? '<div class="meta-row"><span>Scores Balance After</span><strong>' + Number(data.scoresBalanceAfter) + ' pts</strong></div>'
               : '') +
-            '<div class="total-final"><span>TOTAL PAID</span><span>KES ' + Number(data.totalPaid).toLocaleString("en-KE") + '</span></div>' +
+            (owes ? '<div class="meta-row"><span>Parcel Fee Paid</span><strong>' + money(data.totalPaid) + '</strong></div>' : '') +
+            '<div class="total-final"><span>' + (owes ? 'DUE ON DELIVERY' : 'TOTAL PAID') + '</span><span>' + money(owes ? data.balanceDue : data.totalPaid) + '</span></div>' +
           '</div>';
 
         if (data.scoresUsed > 0) {
@@ -491,8 +494,8 @@
         // Stamp appears only for a receipt the server confirmed as paid
         const delivered = data.status === "DELIVERED";
         const wordEl = document.getElementById("stamp-word");
-        wordEl.textContent = delivered ? "DELIVERED" : "PAID";
-        wordEl.setAttribute("font-size", delivered ? "17" : "34");
+        wordEl.textContent = delivered ? "DELIVERED" : owes ? "BALANCE DUE" : "PAID";
+        wordEl.setAttribute("font-size", delivered || owes ? "15" : "34");
         document.getElementById("stamp-seal").textContent = "SEAL #" + (data.verifySeal || "");
         document.getElementById("stamp-date").textContent = data.createdAt
           ? new Date(data.createdAt).toLocaleDateString("en-KE", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase()
@@ -506,7 +509,7 @@
           "M-Pesa Code: " + data.mpesaReceipt + "\n" +
           "Security Seal: #" + data.verifySeal + "\n" +
           "Delivery Drop-off: " + data.deliveryLocation + "\n" +
-          "Total Paid: KES " + Number(data.totalPaid).toLocaleString("en-KE") + "\n" +
+          (owes ? "Parcel Fee Paid: " + money(data.totalPaid) + "\nDue on Delivery: " + money(data.balanceDue) + "\n" : "Total Paid: " + money(data.totalPaid) + "\n") +
           (data.scoresUsed > 0 ? "Scores Used: -KES " + Number(data.scoresUsed).toLocaleString("en-KE") + "\n" : "") +
           (data.scoresBalanceAfter !== null && data.scoresBalanceAfter !== undefined ? "Scores Balance After: " + Number(data.scoresBalanceAfter) + "\n" : "") +
           "Receipt Link: " + window.location.href;
