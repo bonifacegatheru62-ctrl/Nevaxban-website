@@ -1,851 +1,110 @@
-  :root {
-  --paper: #f4f7fb;
-  --surface: #ffffff;
-  --ink: #0c2340;
-  --muted: #5c738a;
-  --mist: #e7eef6;
-  --line: #d5e2ef;
-  --sapphire: #0f4c92;
-  --ice: #d7e6f6;
-  --sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
-  --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
-  --blurb-lines: 2; /* shoe description length on cards: 1 = shortest, 2 = default */
-}
-
-* { box-sizing: border-box; }
-html { color-scheme: light; }
-
-html, body {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: clip;
-}
-
-
-body {
-  margin: 0;
-  background-color: var(--paper);
-  color: var(--ink);
-  font-family: var(--sans);
-  line-height: 1.5;
-}
-
-/* Wallpaper: a fixed layer the size of the screen, so it fits any phone and is never
-   stretched over a long page. Make it MORE visible: lower the two 0.xx numbers. */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  height: 100lvh;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(244, 247, 251, 0.30), rgba(244, 247, 251, 0.58)),
-    url("images/wallpaper.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-a { color: inherit; text-decoration: none; }
-button, select, input { font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: 0.45; }
-
-:focus-visible {
-  outline: 2px solid var(--sapphire);
-  outline-offset: 2px;
-}
-
-/* Header & Navigation */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: rgba(244, 247, 251, 0.92);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
-  padding-top: env(safe-area-inset-top, 0px);
-}
-
-.bar, .nav, .wrap, .footer-inner {
-  width: min(72rem, calc(100% - 2rem));
-  margin-inline: auto;
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-}
-
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--display);
-  font-size: 1.35rem;
-  line-height: 1;
-}
-
-.brand-logo {
-  height: 4.6rem;
-  width: auto;
-  object-fit: contain;
-  filter: invert(1);
-  mix-blend-mode: multiply;
-}
-
-.wordmark small {
-  display: block;
-  margin-top: 0.2rem;
-  font-family: var(--sans);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.actions { display: flex; align-items: center; gap: 0.5rem; }
-.score-pill, .bag-btn, .nav a, .add, .pay, .ghost { min-height: 2.75rem; }
-
-.score-pill {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.15rem 0.85rem;
-  background: var(--surface);
-}
-
-.score-pill span { font-size: 0.7rem; color: var(--muted); }
-.score-pill strong {
-  font-family: var(--display);
-  font-size: 1.15rem;
-  font-weight: 560;
-  line-height: 1;
-}
-
-.bag-btn, .add, .pay {
-  border: 0;
-  border-radius: 999px;
-  background: var(--sapphire);
-  color: var(--surface);
-}
-
-.bag-btn { padding: 0 1rem; }
-.bag-btn:hover, .add:hover, .pay:hover { background: var(--ink); }
-
-.nav { display: flex; gap: 0.25rem; }
-.nav a {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 0.75rem;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-}
-
-.nav a[aria-current="page"] {
-  color: var(--ink);
-  border-color: var(--sapphire);
-  font-weight: 600;
-}
-
-.wa-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.75rem;
-  padding: 0 0.9rem;
-  border-radius: 999px;
-  background: #25d366;
-  color: #fff;
-  font-weight: 500;
-}
-
-.wa-btn svg { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
-
-/* Hero & Score Panel */
-.hero {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-  padding: 2.5rem 0 1rem;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.kicker {
-  margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--sapphire);
-}
-
-h1, h2, h3 { font-family: var(--display); font-weight: 560; }
-h1 { margin: 0.4rem 0 0; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 0.95; }
-.lede { max-width: 34rem; font-size: 1.125rem; color: var(--muted); }
-
-h1, h2, .kicker, .lede {
-  text-shadow: 0 0 14px rgba(244, 247, 251, 0.95), 0 0 4px rgba(244, 247, 251, 0.8);
-}
-
-.hero-plates {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-}
-
-.score-panel {
-  margin-top: 1.5rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--surface);
-  display: grid;
-  gap: 0.35rem;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.score-panel strong {
-  font-family: var(--display);
-  font-size: 3rem;
-  line-height: 1;
-}
-
-/* Catalog Grid & Cards */
-.section { padding: 2.5rem 0 1rem; max-width: 100%; min-width: 0; }
-.section h2 { margin: 0; font-size: 2rem; }
-
-.rail {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1.25rem;
-  align-items: stretch;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  overflow: hidden;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.plate {
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  overflow: hidden;
-  position: relative;
-  color: var(--ink);
-  flex-shrink: 0;
-}
-
-.plate svg, .plate img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-}
-
-.tone-court, .tone-atelier { background: var(--ice); }
-.tone-harbor { background: var(--surface); }
-.tone-indigo { background: var(--mist); }
-.tone-night, .tone-rail { background: var(--ink); color: var(--ice); }
-.tone-atlas, .tone-breeze { background: var(--sapphire); color: var(--ice); }
-.tone-atelier { color: var(--sapphire); }
-
-.card-body {
-  padding: 0.8rem 0.9rem 0.95rem;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 0.3rem;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.badge {
-  margin: 0;
-  align-self: flex-start;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sapphire);
-}
-
-.card h3 {
-  margin: 0;
-  font-size: 1.3rem;
-  line-height: 1.15;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-.blurb, .muted { margin: 0; color: var(--muted); }
-.blurb {
-  font-size: 0.88rem;
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--blurb-lines);
-  line-clamp: var(--blurb-lines);
-  overflow: hidden;
-}
-.price { margin: 0; font-weight: 600; }
-
-/* Card Controls: Color, Size, Add Button */
-.card-body .row {
-  margin-top: auto;
-  padding-top: 0.35rem;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.card-body .row label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.card-body .row select {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 2.4rem;
-  text-overflow: ellipsis;
-}
-
-.card-body .row .add {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 2.5rem;
-}
-
-.row { display: flex; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.25rem; font-size: 0.85rem; color: var(--muted); }
-
-select, input {
-  min-height: 2.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.7rem;
-  background: var(--paper);
-  color: var(--ink);
-  padding: 0 0.75rem;
-}
-
-.add { padding: 0 1rem; }
-
-/* Clothes Coming Soon Editorial Showcase */
-.clothes-showcase {
-  margin-top: 2.25rem;
-  padding: 3.25rem 1.75rem;
-  border-radius: 1.5rem;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(215, 230, 246, 0.92) 100%);
-  border: 1px solid var(--line);
-  text-align: center;
-  box-shadow: 0 20px 44px rgba(12, 35, 64, 0.1);
-}
-
-.capsule-pill {
-  display: inline-block;
-  padding: 0.38rem 1rem;
-  border-radius: 999px;
-  background: var(--sapphire);
-  color: #ffffff;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.clothes-showcase h1 {
-  margin: 0.9rem 0 0;
-  font-size: clamp(2.8rem, 6.5vw, 4.6rem);
-  line-height: 0.98;
-}
-
-.clothes-showcase h1 span { color: var(--sapphire); }
-
-.clothes-lede {
-  max-width: 38rem;
-  margin: 1.1rem auto 0;
-  font-size: 1.08rem;
-  color: var(--muted);
-}
-
-.clothes-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1.75rem;
-}
-
-.clothes-btn-primary, .clothes-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 1.5rem;
-  font-weight: 600;
-}
-
-.capsule-grid {
-  display: grid;
-  gap: 1rem;
-  margin-top: 2.75rem;
-  text-align: left;
-}
-
-.capsule-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  padding: 1.25rem;
-  display: grid;
-  gap: 0.4rem;
-}
-
-.capsule-card h3 { margin: 0.15rem 0; font-size: 1.35rem; }
-.capsule-card p { margin: 0; }
-
-/* Footer & Instagram / Help Line Bar */
-.footer {
-  margin-top: 3rem;
-  border-top: 1px solid var(--line);
-  background: rgba(244, 247, 251, 0.92);
-}
-
-.footer-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.5rem 0 1rem;
-}
-
-.footer .wordmark { font-size: 1.4rem; }
-
-.footer-social-bar {
-  margin-top: 0.5rem;
-  padding: 1rem 0 1.75rem;
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-size: 0.9rem;
-}
-
-.ig-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 1.1rem;
-  border-radius: 999px;
-  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 0.85rem;
-}
-
-.ig-link svg { width: 1.05rem; height: 1.05rem; }
-
-/* Bag Drawer */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(12, 35, 64, 0.72);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  z-index: 30;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.drawer {
-  position: fixed;
-  z-index: 40;
-  top: 0;
-  right: 0;
-  height: 100%;
-  height: 100dvh;
-  width: min(24rem, 100%);
-  background: var(--paper);
-  border-left: 1px solid var(--line);
-  box-shadow: -16px 0 40px rgba(12, 35, 64, 0.18);
-  padding: 0 1rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  animation: drawerIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  isolation: isolate;
-}
-
-/* Title bar stays solid while bag content scrolls under it */
-.drawer-head {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  background: var(--paper);
-  padding: 1rem 0 0.6rem;
-  border-bottom: 1px solid var(--line);
-  /* cover scrolling text that would otherwise show through */
-  box-shadow: 0 10px 14px -8px rgba(244, 247, 251, 0.95);
-}
-
-.drawer-head h2 { margin: 0; font-size: 1.4rem; }
-
-/* Lock the page behind the bag so words do not scroll through */
-html.bag-open,
-html.bag-open body {
-  overflow: hidden !important;
-  overscroll-behavior: none;
-  touch-action: none;
-}
-html:has(.drawer:not([hidden])) {
-  overflow: hidden;
-}
-
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes drawerIn { from { transform: translateX(100%); } to { transform: none; } }
-@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
-
-.drawer-head, .line, .line-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.ghost {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 999px;
-  padding: 0 0.9rem;
-}
-
-.line {
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.line p { margin: 0.15rem 0; }
-.line > div:first-child { min-width: 0; }
-.line strong { overflow-wrap: anywhere; }
-
-.qty {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-#pay-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-/* 16px stops iPhones from zooming the page when a field is tapped */
-#pay-form input { font-size: 1rem; }
-
-.pay { width: 100%; }
-
-/* The Pay button stays reachable at the bottom while the bag scrolls */
-#pay-form .pay {
-  position: sticky;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem);
-  z-index: 1;
-  box-shadow: 0 0 0 0.6rem var(--paper), 0 1.6rem 0 0.6rem var(--paper);
-}
-.note { min-height: 1.25rem; font-size: 0.9rem; margin: 0; }
-[hidden] { display: none !important; }
-
-
-/* Bag line totals & qty */
-.line-info { min-width: 0; flex: 1; }
-.qty-num {
-  min-width: 1.4rem;
-  text-align: center;
-  font-weight: 700;
-}
-.bag-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.55rem 0 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--line);
-  font-size: 1rem;
-}
-.bag-empty { margin: 0.5rem 0; }
-
-/* Pay method radios in bag */
-#lines fieldset { margin: 0.75rem 0 0; }
-#lines fieldset legend { margin-bottom: 0.2rem; }
-
-/* About Nevaxban modal */
-.about-btn {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 999px;
-  padding: 0 0.9rem;
-  color: var(--ink);
-  font-weight: 500;
-  white-space: nowrap;
-}
-.about-btn .short { display: none; }
-.about-btn:hover { background: var(--mist); }
-
-.about-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(12, 35, 64, 0.55);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  z-index: 45;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.about-modal {
-  position: fixed;
-  z-index: 50;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(22rem, calc(100% - 2rem));
-  max-height: min(80dvh, 32rem);
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 1.25rem;
-  padding: 1.35rem 1.25rem 1.1rem;
-  box-shadow: 0 24px 50px rgba(12, 35, 64, 0.22);
-  display: grid;
-  gap: 0.75rem;
-}
-
-.about-lede {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 1.25rem;
-  line-height: 1.25;
-  color: var(--sapphire);
-}
-
-.about-body {
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.about-modal .ghost {
-  justify-self: end;
-  margin-top: 0.35rem;
-}
-
-/* Desktop & Tablet Grids */
-@media (min-width: 720px) {
-  .hero { grid-template-columns: 1.1fr 0.9fr; padding-top: 4rem; }
-  .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .capsule-grid { grid-template-columns: repeat(3, 1fr); }
-  .footer-inner { flex-direction: row; align-items: end; justify-content: space-between; }
-}
-
-@media (min-width: 1040px) {
-  .rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-}
-
-/* ===== Phones (up to 600px) ===== */
-@media (max-width: 600px) {
-  /* Header */
-  .bar { flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 0; }
-  .brand-logo { height: 2.8rem; }
-  .wordmark small { display: none; }
-  .actions { gap: 0.35rem; }
-  .wa-btn { padding: 0 0.65rem; font-size: 0.85rem; }
-  .score-pill { padding: 0.1rem 0.65rem; }
-  .bag-btn { padding: 0 0.75rem; font-size: 0.85rem; }
-
-  /* Shorter page: tighter top sections */
-  .hero { padding: 1.25rem 0 0.25rem; gap: 1rem; }
-  h1 { font-size: clamp(2.4rem, 11vw, 3.2rem); }
-  .lede { font-size: 1rem; }
-  .score-panel { margin-top: 1rem; padding: 1rem; }
-  .score-panel strong { font-size: 2.4rem; }
-  .section { padding: 1.5rem 0 0.5rem; }
-  .section h2 { font-size: 1.6rem; }
-
-  #check-score-form {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: 0.5rem;
-  }
-
-  #check-score-form input,
-  #check-score-form button {
-    width: 100%;
-    min-width: 0;
-  }
-
-  #check-score-form input { font-size: 1rem; }
-
-  /* Shoe grid: 2 columns, shorter cards, same layout */
-  .rail {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
-    margin-top: 0.9rem;
-  }
-
-  .card { border-radius: 0.85rem; }
-  .card-body { padding: 0.6rem 0.6rem 0.7rem; gap: 0.25rem; }
-  .badge { font-size: 0.62rem; letter-spacing: 0.07em; line-height: 1.2; }
-  .card h3 { font-size: 1.02rem; }
-  .blurb { font-size: 0.74rem; line-height: 1.3; }
-  .price { font-size: 0.92rem; line-height: 1.2; }
-
-  .card-body .row { gap: 0.3rem; padding-top: 0.2rem; }
-  .card-body .row label { font-size: 0.7rem; gap: 0.12rem; }
-
-  .card-body .row select {
-    min-height: 2.3rem;
-    font-size: 1rem;          /* 16px: no iPhone auto-zoom when choosing colour or size */
-    padding: 0 0.4rem;
-  }
-
-  .card-body .row .add {
-    min-height: 2.4rem;
-    font-size: 0.9rem;
-  }
-
-  /* Bag: a bottom sheet that fits the phone and scrolls */
-  .drawer {
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    height: auto;
-    max-height: 90vh;
-    max-height: 90dvh;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    border-radius: 1.35rem 1.35rem 0 0;
-    padding: 0 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -16px 40px rgba(12, 35, 64, 0.22);
-    gap: 0.85rem;
-    animation-name: sheetUp;
-  }
-
-  .drawer-head {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    padding: 1.35rem 0 0.55rem;
-    border-radius: 1.35rem 1.35rem 0 0;
-    background: var(--paper);
-    box-shadow: 0 12px 16px -10px rgba(244, 247, 251, 1);
-  }
-
-  /* little grab handle */
-  .drawer-head::before {
-    content: "";
-    position: absolute;
-    top: 0.5rem;
-    left: 50%;
-    width: 2.6rem;
-    height: 0.3rem;
-    transform: translateX(-50%);
-    border-radius: 999px;
-    background: var(--line);
-  }
-
-  .drawer-head h2 { font-size: 1.3rem; }
-
-  .line {
-    align-items: flex-start;
-    gap: 0.65rem;
-    padding: 0.65rem 0;
-  }
-
-  .line strong { font-size: 0.96rem; display: block; }
-  .line .muted { font-size: 0.8rem; line-height: 1.35; }
-  .line-actions { flex-shrink: 0; gap: 0.35rem; }
-
-  .qty {
-    width: 2.4rem;
-    height: 2.4rem;
-    font-weight: 700;
-  }
-
-  #pay-form { gap: 0.65rem; padding-top: 0.25rem; }
-  #pay-form input { min-height: 2.75rem; font-size: 1rem; }
-
-  #pay-form .pay {
-    min-height: 3rem;
-    font-weight: 700;
-    font-size: 0.98rem;
-    margin-top: 0.25rem;
-  }
-
-  /* About button: short label on phone so header stays clean */
-  .about-btn { padding: 0 0.7rem; font-size: 0.85rem; }
-  .about-btn .long { display: none; }
-  .about-btn .short { display: inline; }
-
-  .about-modal {
-    width: min(22rem, calc(100% - 1.5rem));
-    max-height: min(78dvh, 30rem);
-    padding: 1.2rem 1.05rem 1rem;
-    border-radius: 1.15rem;
-  }
-  .about-lede { font-size: 1.15rem; }
-  .about-body { font-size: 0.92rem; }
-
-  /* WhatsApp icon-only on phone */
-  .wa-btn { gap: 0; font-size: 0; }
-  .wa-btn svg { width: 1.25rem; height: 1.25rem; }
-
-}
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f7fb" />
+  <title>Clothes · Nevaxban</title>
+  <meta name="description" content="Nevaxban Apparel — Nairobi streetwear and essentials coming soon." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body>
+  <header class="header">
+    <div class="bar">
+      <a class="wordmark" href="index.html">
+        <img src="images/logo.jpg" alt="Nevaxban Logo" class="brand-logo" />
+        <span><small>Have a great time shopping</small></span>
+      </a>
+      <div class="actions">
+        <a class="wa-btn" href="https://wa.me/254783499140" target="_blank" rel="noopener" aria-label="WhatsApp 0783 499140">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+        <a class="score-pill" href="index.html#score" aria-label="Credit score">
+          <span>Score</span>
+          <strong data-score>0</strong>
+        </a>
+        <button class="bag-btn" type="button" data-open-bag>Bag <span data-bag-count>0</span></button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Shop">
+      <a href="index.html">Home</a>
+      <a href="sneakers.html">Shoes</a>
+      <a href="clothes.html" aria-current="page">Clothes</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="clothes-showcase">
+      <span class="capsule-pill">Nevaxban Apparel · Drop 01</span>
+      <h1>Clothes<br /><span>Coming Soon</span></h1>
+      <p class="clothes-lede">
+        Heavyweight hoodies, tailored cargos, and everyday Nairobi street essentials—crafted to pair with your rotation. Every piece will earn verified M-Pesa scores.
+      </p>
+
+      <div class="clothes-actions">
+        <a href="sneakers.html" class="add clothes-btn-primary">Shop Available Shoes</a>
+        <a href="https://www.instagram.com/nevaxban/" target="_blank" rel="noopener" class="ghost clothes-btn-secondary">Get Drop Alerts on Instagram</a>
+      </div>
+
+      <div class="capsule-grid">
+        <div class="capsule-card">
+          <p class="badge">01 · Outerwear</p>
+          <h3>Heavyweight Hoodies</h3>
+          <p class="muted">450 GSM brushed cotton fleece in deep sapphire, bone, and washed black.</p>
+        </div>
+        <div class="capsule-card">
+          <p class="badge">02 · Bottoms</p>
+          <h3>Utility Cargos &amp; Denim</h3>
+          <p class="muted">Relaxed stacked-hem silhouettes tailored to sit cleanly over Jordan 1s and 4s.</p>
+        </div>
+        <div class="capsule-card">
+          <p class="badge">03 · Essentials</p>
+          <h3>Boxy Graphic Tees</h3>
+          <p class="muted">Combed cotton everyday tees with minimal tonal embroidery.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <p class="wordmark">Nevaxban</p>
+        <p class="muted">Shoes &amp; Apparel in Nairobi. Same-day delivery within Nairobi. 7-day size exchange on unworn pairs.</p>
+      </div>
+      <p class="muted">Score starts at 0 · 50 verified points per shoe paid with M-Pesa.</p>
+    </div>
+    <div class="wrap footer-social-bar">
+      <a href="tel:+254743713573" class="muted"><strong>Help Line:</strong> +254 743 713 573</a>
+      <a class="ig-link" href="https://www.instagram.com/nevaxban/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Follow @nevaxban on Instagram
+      </a>
+    </div>
+  </footer>
+
+  <div class="backdrop" id="backdrop" hidden data-close-bag></div>
+  <aside class="drawer" id="drawer" hidden aria-label="Bag">
+    <div class="drawer-head">
+      <h2>Your bag</h2>
+      <button class="ghost" type="button" data-close-bag>Close</button>
+    </div>
+    <div id="lines"></div>
+    <form id="pay-form">
+      <label>Delivery location (Nairobi)
+        <input id="location" name="location" autocomplete="street-address" placeholder="e.g., Uthiru, Westlands, CBD, Kilimani" required />
+      </label>
+      <label>M-Pesa number
+        <input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="0712 345 678" />
+      </label>
+      <p class="note" id="pay-note"></p>
+      <button class="pay" type="submit">Pay with M-Pesa</button>
+    </form>
+  </aside>
+  <script src="shop.js"></script>
+</body>
+</html>
