@@ -486,9 +486,9 @@ select, input {
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(12, 35, 64, 0.6);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: rgba(12, 35, 64, 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   z-index: 30;
   animation: fadeIn 0.2s ease-out;
 }
@@ -512,22 +512,33 @@ select, input {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   animation: drawerIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  isolation: isolate;
 }
 
-/* Title bar stays visible while the bag scrolls */
+/* Title bar stays solid while bag content scrolls under it */
 .drawer-head {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 3;
   background: var(--paper);
   padding: 1rem 0 0.6rem;
   border-bottom: 1px solid var(--line);
+  /* cover scrolling text that would otherwise show through */
+  box-shadow: 0 10px 14px -8px rgba(244, 247, 251, 0.95);
 }
 
 .drawer-head h2 { margin: 0; font-size: 1.4rem; }
 
-/* Page behind the bag does not scroll while it is open (modern browsers) */
-html:has(.drawer:not([hidden])) { overflow: hidden; }
+/* Lock the page behind the bag so words do not scroll through */
+html.bag-open,
+html.bag-open body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+html:has(.drawer:not([hidden])) {
+  overflow: hidden;
+}
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes drawerIn { from { transform: translateX(100%); } to { transform: none; } }
@@ -769,8 +780,13 @@ html:has(.drawer:not([hidden])) { overflow: hidden; }
   }
 
   .drawer-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
     padding: 1.35rem 0 0.55rem;
     border-radius: 1.35rem 1.35rem 0 0;
+    background: var(--paper);
+    box-shadow: 0 12px 16px -10px rgba(244, 247, 251, 1);
   }
 
   /* little grab handle */
