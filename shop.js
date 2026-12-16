@@ -1,4 +1,4 @@
- // Live Render backend URL
+  // Live Render backend URL
 const BACKEND_URL = "https://nevaxban.onrender.com";
 
 // Wake the server the moment any page opens, so it is ready by the time someone taps Pay

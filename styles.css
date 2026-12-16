@@ -1,4 +1,4 @@
- :root {
+  :root {
   --paper: #f4f7fb;
   --surface: #ffffff;
   --ink: #0c2340;
@@ -585,6 +585,91 @@ html:has(.drawer:not([hidden])) { overflow: hidden; }
 .note { min-height: 1.25rem; font-size: 0.9rem; margin: 0; }
 [hidden] { display: none !important; }
 
+
+/* Bag line totals & qty */
+.line-info { min-width: 0; flex: 1; }
+.qty-num {
+  min-width: 1.4rem;
+  text-align: center;
+  font-weight: 700;
+}
+.bag-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.55rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+}
+.bag-empty { margin: 0.5rem 0; }
+
+/* Pay method radios in bag */
+#lines fieldset { margin: 0.75rem 0 0; }
+#lines fieldset legend { margin-bottom: 0.2rem; }
+
+/* About Nevaxban modal */
+.about-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 0 0.9rem;
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.about-btn .short { display: none; }
+.about-btn:hover { background: var(--mist); }
+
+.about-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 35, 64, 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  z-index: 45;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.about-modal {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(22rem, calc(100% - 2rem));
+  max-height: min(80dvh, 32rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.35rem 1.25rem 1.1rem;
+  box-shadow: 0 24px 50px rgba(12, 35, 64, 0.22);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.about-lede {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--sapphire);
+}
+
+.about-body {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.about-modal .ghost {
+  justify-self: end;
+  margin-top: 0.35rem;
+}
+
 /* Desktop & Tablet Grids */
 @media (min-width: 720px) {
   .hero { grid-template-columns: 1.1fr 0.9fr; padding-top: 4rem; }
@@ -728,4 +813,23 @@ html:has(.drawer:not([hidden])) { overflow: hidden; }
     font-size: 0.98rem;
     margin-top: 0.25rem;
   }
+
+  /* About button: short label on phone so header stays clean */
+  .about-btn { padding: 0 0.7rem; font-size: 0.85rem; }
+  .about-btn .long { display: none; }
+  .about-btn .short { display: inline; }
+
+  .about-modal {
+    width: min(22rem, calc(100% - 1.5rem));
+    max-height: min(78dvh, 30rem);
+    padding: 1.2rem 1.05rem 1rem;
+    border-radius: 1.15rem;
+  }
+  .about-lede { font-size: 1.15rem; }
+  .about-body { font-size: 0.92rem; }
+
+  /* WhatsApp icon-only on phone */
+  .wa-btn { gap: 0; font-size: 0; }
+  .wa-btn svg { width: 1.25rem; height: 1.25rem; }
+
 }
