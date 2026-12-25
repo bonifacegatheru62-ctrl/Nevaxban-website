@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -397,6 +397,102 @@
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; animation: none !important; }
     }
+  
+    /* Dasher-style layout (manage page only) */
+    label:has(> #pod-enabled) { flex-direction: row; margin: 0.75rem 0; }
+    #pod-save { margin-top: 0.75rem; }
+    .panel, .bag-order-card { border-radius: 1rem; box-shadow: 0 12px 24px -4px rgba(12, 35, 64, 0.08); }
+    .panel { padding: 1.25rem; align-content: start; }
+    .panel h1, .panel h2 { letter-spacing: -0.01em; }
+    button, .back-link { border-radius: 0.5rem; }
+    .pass-toggle, .chip { border-radius: 0.4rem; }
+    input { border-radius: 0.5rem; }
+    .bag-deliver-btn { border-radius: 0.5rem; }
+    .shoe-card { background: var(--surface); border-radius: 0.75rem; }
+    .header { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(6px); border-bottom: 1px dashed var(--line); }
+
+    @media (min-width: 992px) {
+      body { padding-left: 15rem; }
+      .header { position: fixed; inset: 0 auto 0 0; width: 15rem; padding: 1.5rem 1rem; background: var(--surface); border: 0; border-right: 1px dashed var(--line); }
+      .header-inner { width: 100%; height: 100%; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 1.5rem; }
+      .brand { padding: 0 0.5rem; }
+      .back-link { background: var(--paper); padding: 0.7rem 0.9rem; }
+      .wrap { width: min(76rem, calc(100% - 3rem)); padding-top: 1.5rem; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; }
+      .wrap > .panel:nth-child(1) { grid-column: span 8; }
+      .wrap > .panel:nth-child(2) { grid-column: span 4; }
+      .wrap > .panel:nth-child(3) { grid-column: 1 / -1; }
+      .wrap > .panel:nth-child(4) { grid-column: span 5; }
+      .wrap > .panel:nth-child(5) { grid-column: span 7; }
+      #add-form .grid-2 { grid-template-columns: 1fr; }
+      #orders-list { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); align-items: start; }
+      #orders-list > :not(.bag-order-card) { grid-column: 1 / -1; }
+    }
+  
+    /* Same wallpaper as the shop */
+    body { background: transparent; }
+    html { background: var(--paper); }
+    body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; height: 100lvh; z-index: -1; pointer-events: none;
+      background: linear-gradient(rgba(244,247,251,0.30), rgba(244,247,251,0.58)), url("images/wallpaper.jpg") center / cover no-repeat; }
+
+    /* Extra polish */
+    .panel { background: rgba(255,255,255,0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .wrap > .panel:first-child { background: linear-gradient(135deg, var(--ink), var(--sapphire)); color: #fff; border: 0; }
+    .wrap > .panel:first-child :is(.eyebrow, .field-label) { color: #d7e6f6; }
+    .wrap > .panel:first-child .status { color: #fff; }
+    .wrap > .panel:first-child .status:is(.err, .ok):not(:empty) { background: #fff; padding: 0.4rem 0.75rem; border-radius: 0.5rem; }
+    .wrap > .panel:first-child .status.err { color: #b91c1c; }
+    .wrap > .panel:first-child .status.ok { color: #15803d; }
+    .wrap > .panel:first-child :focus-visible { outline-color: #fff; }
+    .shoe-card, .bag-order-card { transition: transform 0.18s, box-shadow 0.18s; }
+    @media (hover: hover) { .shoe-card:hover, .bag-order-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(12,35,64,0.14); } }
+    .btn-primary, .bag-deliver-btn { box-shadow: 0 8px 16px rgba(15,76,146,0.25); }
+  
+    .x { grid-column: 1 / -1; }
+    .x-graph { display: flex; align-items: flex-end; gap: 2px; height: 11rem; margin: 0.75rem 0; border-bottom: 1px solid var(--line); }
+    .x-graph i { flex: 1; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(var(--sapphire), #6ea8e8); }
+    .x-bar progress { width: 100%; accent-color: var(--sapphire); }
+    .x-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 0.75rem; }
+    .x-cal button { padding: 0; border: 1px solid var(--line); border-radius: 0.5rem; background: #fff; color: var(--ink); }
+    .x-cal button.sold { background: var(--sapphire); color: #fff; }
+    .x-cal button.noted { border: 2px solid #f59e0b; }
+    select { min-height: 2.75rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--paper); font: inherit; color: var(--ink); }
+    body.nowall::before { display: none; }
+  
+    /* Tabs */
+    .tabs { order: -1; grid-column: 1 / -1; display: flex; gap: 0.35rem; position: sticky; top: 4.4rem; z-index: 9; background: var(--surface); padding: 0.35rem; border: 1px solid var(--line); border-radius: 0.8rem; }
+    .wrap > .panel:first-child { order: -2; }
+    .tabs button { flex: 1; min-width: 0; padding: 0 0.3rem; border: 0; background: transparent; color: var(--muted); }
+    .tabs button[aria-selected="true"] { background: var(--sapphire); color: #fff; }
+    .wrap > .panel.off { display: none; }
+    .wrap > .panel:nth-child(2) { grid-column: 1 / -1; }
+    @media (min-width: 992px) { .tabs { top: 0.5rem; } .wrap > .panel:nth-child(2) { grid-column: 1 / -1; } }
+  
+    /* Tabs in the top bar */
+    @media (min-width: 992px) { .wrap > .panel:first-child { grid-column: 1 / -1; } }
+    .header-inner { flex-wrap: wrap; }
+    .header .tabs { position: static; order: 3; width: 100%; }
+    @media (min-width: 992px) {
+      body { padding-left: 0; }
+      .header { position: sticky; inset: auto; top: 0; width: 100%; padding: 0.75rem 0; border: 0; border-bottom: 1px dashed var(--line); }
+      .header-inner { width: min(76rem, calc(100% - 3rem)); height: auto; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; align-items: center; }
+      .header .tabs { order: 0; width: auto; flex: 0 1 30rem; }
+    }
+  
+    /* Vertical tabs in a left sidebar, all screens */
+    body { padding-left: 6.5rem; }
+    .header { position: fixed; inset: 0 auto 0 0; width: 6.5rem; padding: 1rem 0.5rem; overflow-y: auto; border: 0; border-right: 1px dashed var(--line); }
+    .header .header-inner { width: 100%; min-height: 100%; height: auto; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 1rem; }
+    .header .brand { white-space: normal; font-size: 1rem; text-align: center; }
+    .header .tabs { order: 0; width: 100%; flex: none; flex-direction: column; }
+    .header .tabs button { flex: none; }
+    .header .back-link { white-space: normal; text-align: center; padding: 0.6rem 0.3rem; }
+    .wrap { width: calc(100% - 1rem); }
+    @media (min-width: 992px) {
+      body { padding-left: 14rem; }
+      .header { width: 14rem; padding: 1.5rem 1rem; }
+      .header .tabs button { text-align: left; padding: 0 0.9rem; }
+      .wrap { width: min(76rem, calc(100% - 3rem)); }
+    }
   </style>
 </head>
 <body>
@@ -484,10 +580,98 @@
         <div class="skeleton"></div>
       </div>
     </section>
-  </main>
+    <section class="panel x">
+        <h2>Sales</h2>
+        <p class="muted note" id="x-sum"></p>
+        <div id="x-graph" class="x-graph"></div>
+        <div class="x-bar"><progress id="x-prog" max="100" value="0"></progress><span class="muted" id="x-goal"></span></div>
+      </section>
+      <section class="panel x">
+        <div class="section-head"><button type="button" class="btn-outline btn-small" id="x-prev" aria-label="Previous month">‹</button><h2 id="x-month"></h2><button type="button" class="btn-outline btn-small" id="x-next" aria-label="Next month">›</button></div>
+        <div class="x-cal" id="x-cal"></div>
+        <div id="x-day"></div>
+      </section>
+      <section class="panel x">
+        <h2>Settings</h2>
+        <div class="grid-2">
+          <label>Graph period <select id="x-range"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option></select></label>
+          <label>Monthly target (KES) <input type="number" id="x-target" min="0" inputmode="numeric"></label>
+          <label>Card solidness <input type="range" id="x-solid" min="55" max="100"></label>
+          <label>Wallpaper <select id="x-wall"><option value="1">Show</option><option value="0">Hide</option></select></label>
+        </div>
+        <button type="button" class="btn-outline btn-small" id="x-csv">Download sales (CSV)</button>
+      </section>
+    </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script>
+(function () {
+  const $ = id => document.getElementById(id), kes = n => "KES " + Math.round(n).toLocaleString("en-KE");
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const sales = load("nx-sales", {}), notes = load("nx-notes", {});
+  const set = load("nx-set", { range: "30", target: "", solid: "86", wall: "1" });
+  const key = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  let month = new Date(), picked = "";
+  month.setDate(1);
+
+  // Watch the order requests the page already makes, without changing them
+  const real = window.fetch;
+  window.fetch = async function (url, opts) {
+    const res = await real.apply(this, arguments);
+    try {
+      const u = String(url), back = u.match(/\/api\/admin\/orders\/([^/]+)\/return/);
+      if (res.ok && back) { delete sales[decodeURIComponent(back[1])]; save("nx-sales", sales); draw(); }
+      else if (res.ok && u.endsWith("/api/admin/orders")) {
+        res.clone().json().then(d => {
+          (d.orders || []).forEach(o => { sales[o.order_ref] = { d: key(new Date(o.created_at || Date.now())), v: Number(o.amount_expected || 0) + (o.status === "POD" ? Number(o.balance_due || 0) : 0) }; });
+          save("nx-sales", sales); draw();
+        }).catch(() => {});
+      }
+    } catch (e) {}
+    return res;
+  };
+
+  function draw() {
+    const day = {};
+    Object.values(sales).forEach(s => { day[s.d] = day[s.d] || { n: 0, v: 0 }; day[s.d].n++; day[s.d].v += s.v; });
+    const days = [];
+    for (let i = set.range - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push([key(d), day[key(d)] || { n: 0, v: 0 }]); }
+    const max = Math.max(1, ...days.map(x => x[1].v));
+    $("x-graph").innerHTML = days.map(([k, x]) => `<i style="height:${x.v / max * 100}%" title="${k}: ${kes(x.v)}"></i>`).join("");
+    $("x-sum").textContent = `Last ${set.range} days: ${kes(days.reduce((a, x) => a + x[1].v, 0))} from ${days.reduce((a, x) => a + x[1].n, 0)} orders. Orders are recorded on this device as this page loads them.`;
+    const got = Object.values(sales).filter(s => s.d.startsWith(key(new Date()).slice(0, 7))).reduce((a, s) => a + s.v, 0);
+    $("x-prog").value = set.target > 0 ? Math.min(100, got / set.target * 100) : 0;
+    $("x-goal").textContent = `This month: ${kes(got)}` + (set.target > 0 ? ` of ${kes(Number(set.target))}` : ". Set a target in Settings.");
+    $("x-month").textContent = month.toLocaleString("en-KE", { month: "long", year: "numeric" });
+    let h = "SMTWTFS".split("").map(d => `<small class="muted">${d}</small>`).join("") + "<span></span>".repeat(month.getDay());
+    const last = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    for (let n = 1; n <= last; n++) { const k = key(new Date(month.getFullYear(), month.getMonth(), n)); h += `<button type="button" data-k="${k}" class="${day[k] ? "sold" : ""} ${notes[k] ? "noted" : ""}">${n}</button>`; }
+    $("x-cal").innerHTML = h;
+    document.body.classList.toggle("nowall", set.wall === "0");
+    document.querySelectorAll(".panel:not(:first-child)").forEach(p => p.style.background = `rgba(255,255,255,${set.solid / 100})`);
+  }
+
+  $("x-cal").onclick = e => {
+    const k = e.target.dataset.k; if (!k) return;
+    picked = k;
+    const list = Object.entries(sales).filter(([, s]) => s.d === k);
+    $("x-day").innerHTML = `<p><strong>${k}</strong>: ${list.length} orders, ${kes(list.reduce((a, [, s]) => a + s.v, 0))}</p><label>Note or reminder <input id="x-note"></label>`;
+    $("x-note").value = notes[k] || "";
+    $("x-note").onchange = ev => { if (ev.target.value) notes[picked] = ev.target.value; else delete notes[picked]; save("nx-notes", notes); draw(); };
+  };
+  $("x-prev").onclick = () => { month.setMonth(month.getMonth() - 1); draw(); };
+  $("x-next").onclick = () => { month.setMonth(month.getMonth() + 1); draw(); };
+  ["range", "target", "solid", "wall"].forEach(n => { $("x-" + n).value = set[n]; $("x-" + n).oninput = e => { set[n] = e.target.value; save("nx-set", set); draw(); }; });
+  $("x-csv").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["date,order,amount_kes\n" + Object.entries(sales).map(([r, s]) => `${s.d},${String(r).replace(/[^\w-]/g, "")},${s.v}`).join("\n")], { type: "text/csv" }));
+    a.download = "sales.csv"; a.click();
+  };
+  draw();
+})();
+</script>
   <script>
     const BACKEND_URL = "https://" + "nevaxban." + "onrender.com";
     try { fetch(BACKEND_URL + "/api/health", { mode: "no-cors", cache: "no-store" }).catch(function () {}); } catch (_e) {}
@@ -1111,5 +1295,23 @@
 
     loadProducts();
   </script>
+<script>
+(function () {
+  const main = document.querySelector("main.wrap"), p = main.querySelectorAll(":scope > .panel");
+  const tabs = { Orders: [2], Shoes: [3, 4], Sales: [5, 6], Settings: [1, 7] };
+  const nav = document.createElement("nav");
+  nav.className = "tabs"; nav.setAttribute("role", "tablist");
+  function show(name) {
+    if (!tabs[name]) name = "Orders";
+    Object.values(tabs).flat().forEach(i => p[i].classList.toggle("off", !tabs[name].includes(i)));
+    nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.textContent === name));
+    try { sessionStorage.setItem("nx-tab", name); } catch (e) {}
+  }
+  Object.keys(tabs).forEach(n => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.setAttribute("role", "tab"); b.onclick = () => show(n); nav.appendChild(b); });
+  const bar = document.querySelector(".header-inner"); bar.insertBefore(nav, bar.querySelector(".back-link"));
+  let last; try { last = sessionStorage.getItem("nx-tab"); } catch (e) {}
+  show(last);
+})();
+</script>
 </body>
 </html>
